@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y >/dev/null
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 @capacitor/filesystem@6 @capacitor/share@6
           mkdir www && rsync -a --exclude '.git' --exclude '.github' ../site/ www/
           cat > capacitor.config.json <<'EOF'
           { "appId": "uz.habibacademy.hobbi", "appName": "Hobbi", "webDir": "www",
