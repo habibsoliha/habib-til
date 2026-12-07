@@ -958,7 +958,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v272";
+const VERSION = "v273";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -970,7 +970,7 @@ const oyKod = (n = 0) => { const d = new Date(); const t = new Date(d.getFullYea
 const OY_MS = 30 * 864e5;
 const SINOV_KOD = "731904";  // do'kon tekshiruvchilari (Google Play) uchun, muddatsiz, Telegram ID shart emas
 (() => { if (store.get("pullik", null) === true) store.set("pullik", { gacha: Date.now() + OY_MS, kod: "eski" }); })();  // eski (muddatsiz) to'lovchilarga 30 kun beriladi
-const pullikOchiq = () => { if (TEST || Date.now() < Date.parse("2026-12-06")) return true; /* 2026-11-06: 1 oy hammaga ochiq */ const p = store.get("pullik", null); return !!(p && p.gacha > Date.now()); };
+const pullikOchiq = () => { if (TEST || Date.now() < Date.parse("2027-01-07")) return true; /* 2026-11-06: 1 oy hammaga ochiq; 2026-12-07: yana 1 oy */ const p = store.get("pullik", null); return !!(p && p.gacha > Date.now()); };
 const pullikQoldi = () => { const p = store.get("pullik", null); return p && p.gacha ? Math.ceil((p.gacha - Date.now()) / 864e5) : 0; };
 const OCHIQ_DARAJA = [2, 3];  // A2 va B1 — tekshiruv uchun hozircha hammaga to'lovsiz ochiq
 function tolovOyna() {
