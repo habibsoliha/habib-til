@@ -153,6 +153,7 @@
   html body.lvFoto.lvFoto::after { opacity:0 !important; }
   /* tarkib kartasi: qizil = o'zgaradigan so'z / joy */
   .tk-card { text-align:center; background:rgba(255,253,246,.95); border-radius:18px; padding:14px 12px; margin:10px 0; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  .tk-sav { background:#0f6b48; box-shadow:0 4px 14px rgba(15,107,72,.35); position:relative; padding-top:22px; } .tk-sav .tk-m { color:#fff; margin-bottom:0; } .tk-sav::before { content:'❓ Savol'; position:absolute; top:4px; left:0; right:0; font-size:12px; color:#cfe9dc; }
   .tk-m { direction:rtl; font-size:26px; line-height:1.8; color:#1d1d1b; margin-bottom:8px; }
   .tk-f { direction:rtl; font-size:23px; line-height:1.8; background:#f4f6fa; border-right:4px solid #8b0000; border-radius:10px; padding:6px 12px; margin:8px 0; color:#1d1d1b; }
   .tk-m b.r, .tk-f b.r { color:#8b0000; }
@@ -958,7 +959,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v273";
+const VERSION = "v274";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -1033,13 +1034,15 @@ function speak(text) {
 const arOvoz = () => "speechSynthesis" in window && speechSynthesis.getVoices().some(v => /^ar/i.test(v.lang));
 if ("speechSynthesis" in window) speechSynthesis.getVoices();  // ovozlar ro'yxatini oldindan yuklash
 // onlayn ovoz: Google 200 belgidan uzun matnni o'qimaydi, shuning uchun bo'laklab ketma-ket o'qiladi
-let gA = null;
+// 2026-12-09 (Shodiya): almashtirilgan lug'at rasmlari — eski rasm keshdan chiqmasin
+const RASM_YANGI = new Set(["1-1-0", "1-3-14", "1-1-4", "1-1-7", "1-1-8", "1-1-12", "1-2-11", "1-2-13", "1-3-3", "1-3-13", "1-3-27", "1-3-40", "1-3-58", "1-3-61"]);
+let gA = null, ovozXato = false;  // 2026-12-09: ovoz chiqmasa (iPad Telegram) — tinglash savolida so'z yozuvi ko'rsatiladi
 function gtts(text) {
   if (gA) { gA.onended = null; gA.pause(); }
   const parts = text.match(/[^،.؟!]{1,180}[،.؟!]?/g) || [text]; let i = 0;
   const next = () => { if (i >= parts.length) return;
     const a = gA = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&ttsspeed=0.6&q=" + encodeURIComponent(parts[i++].trim()));
-    a.onended = next; a.play().catch(() => {}); };
+    a.onended = next; a.onplaying = () => { ovozXato = false; }; a.play().catch(() => { ovozXato = true; }); };
   next();
 }
 let ttsId = 0;
@@ -2832,6 +2835,7 @@ function confetti(n = 40) {
     .lg-bo { border:2px dashed #c9a227; background:#fffaf0; min-height:40px; }
     .lg-so:disabled { opacity:1; color:transparent !important; background:#ece6d3 !important; border-color:#ece6d3 !important; box-shadow:none !important; }
     .lg-javob .lg-so:disabled, .lg-pas .lg-bank .lg-so.tanl { color:inherit !important; }
+    /* 2026-12-09 (Shodiya): javob variantlari javobdan keyin ham ko'rinib tursin */ .lg-bank[style*="flex-direction:column"] .lg-so:disabled { color:inherit !important; } .lg-bank[style*="flex-direction:column"] .lg-so:disabled:not(.ok):not(.bad) { opacity:.6; background:#fffdf6 !important; border-color:#e0dccd !important; }
     body.lg-on .main:disabled { background:#d8d2bd !important; color:#8a8470 !important; opacity:1 !important; box-shadow:none !important; }
     .lg-aa { font-size:14px !important; } .lg-aa.on { background:#1f5a3a !important; color:#f3dc8f !important; }
     .lg-h b { font-size:20px; color:#1f5a3a; } .lg-s { color:#3d443b; font-weight:600; }
@@ -3519,8 +3523,8 @@ function imtihonSavollar(lv, b) {
     return sh(Q).slice(0, 20).map(q => tuz(`<div class="ar tk-m" style="direction:rtl">${q.m}</div><p>Bu qolip qaysi mavzuga tegishli?</p>`, { uz: q.uz }, uch({ uz: q.uz }, M, x => x.uz), x => x.uz));
   }
   if (b === 5) {
-    const S = (MUH_LV[lv] || []).flatMap(t => t.savollar).filter(q => q.t);
-    return sh(S).slice(0, 20).map(q => tuz(`<div class="big ar" style="font-size:26px">${q.s}</div><p>Savolga mos javobni tanlang</p>`, q, uch(q, S, x => x.t), x => x.t, true));
+    const S = (MUH_LV[lv] || []).flatMap(t => t.savollar).filter((q, k, A) => q.t && A.findIndex(x => x.s === q.s) === k);  // 2026-12-09: bir xil savol ikki marta chiqmasin
+    return sh(S).slice(0, 20).map(q => tuz(`<div class="tk-card tk-sav"><div class="ar tk-m">${q.s}</div></div><p>Savolga mos javobni tanlang</p>`, q, uch(q, S, x => x.t), x => x.t, true));
   }
   return [];
 }
@@ -22670,7 +22674,7 @@ function tarkibDars(lv, j) {
       const togri = s.t === "javob" ? s.x.j : qizil(s.q);
       const boshqa = s.t === "javob" ? QJ.filter(y => y !== s.x).map(y => y.j) : QQ.filter(y => y !== s.q).map(qizil);
       const V = shuffle([togri, ...shuffle([...new Set(boshqa.filter(b => b !== togri))]).slice(0, 2)]);
-      const sav = s.t === "javob" ? `<p class="lg-s">Savolga mos javobni tanlang</p><div class="tk-card"><div class="ar tk-m">${s.x.s}</div></div>`
+      const sav = s.t === "javob" ? `<p class="lg-s">Savolga mos javobni tanlang</p><div class="tk-card tk-sav"><div class="ar tk-m">${s.x.s}</div></div>`
         : `<p class="lg-s">Bo'sh joyga mos so'zni tanlang</p><div class="tk-card"><div class="ar tk-m">${s.q.m.replace(/<b class="r">.*?<\/b>/, `<span style="display:inline-block;min-width:60px;border-bottom:3px solid #c62828">&nbsp;</span>`)}</div></div>`;
       $.innerHTML = topM() + `<h2>Mashq</h2>${sav}<div class="opts">${V.map((v, n) => `<button class="o ar" data-n="${n}">${v}</button>`).join("")}</div>
         <div class="fb" id="fb"></div><button class="main" id="nx" disabled>Davom etish</button>`;
@@ -22682,7 +22686,7 @@ function tarkibDars(lv, j) {
     // so'zlardan javob gapini yig'ish
     const Z = s.x.j.split(/\s+/), bank = shuffle(Z.map((w, n) => ({ w, n }))), yig = [];
     const chiz = () => {
-      $.innerHTML = topM() + `<h2>Mashq</h2><p class="lg-s">Javob gapini so'zlardan yig'ing</p><div class="tk-card"><div class="ar tk-m">${s.x.s}</div></div>
+      $.innerHTML = topM() + `<h2>Mashq</h2><p class="lg-s">Javob gapini so'zlardan yig'ing</p><div class="tk-card tk-sav"><div class="ar tk-m">${s.x.s}</div></div>
         <div class="lg-javob ar" dir="rtl">${yig.map((b, n) => `<button class="o ar lg-so" data-y="${n}">${b.w}</button>`).join("") || "&nbsp;"}</div>
         <div class="lg-bank" dir="rtl">${bank.map((b, n) => `<button class="o ar lg-so" data-b="${n}" ${yig.includes(b) ? "disabled" : ""}>${b.w}</button>`).join("")}</div>
         <div class="fb" id="fb"></div><button class="main" id="nx" ${yig.length === Z.length ? "" : "disabled"}>Tekshirish</button>`;
@@ -23152,7 +23156,8 @@ function lingDars(lv, j) {
       $.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { yig.push(+b.dataset.b); yoz(); });
       $.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { yig.splice(+b.dataset.y, 1); yoz(); });
       $.querySelector("#nx").onclick = () => {
-        const ok = yig.map(k => bank[k]).join(" ") === q.z.join(" "); ball += ok; jami++; sfx(ok ? "togri" : "xato");
+        const nrm = t => t.toLowerCase().replace(/[.,!?؟،"]/g, "").replace(/[ʻʼ’`]/g, "'").replace(/\s+/g, " ").trim();  // 2026-12-09 (Shodiya): katta-kichik harf va tinish belgisi xato emas
+        const ok = nrm(yig.map(k => bank[k]).join(" ")) === nrm(q.z.join(" ")); ball += ok; jami++; sfx(ok ? "togri" : "xato");
         const fb = $.querySelector("#fb"); fb.className = "fb " + (ok ? "ok" : "bad"); fb.textContent = ok ? "To'g'ri!" : `To'g'risi: ${q.uz}`;
         $.querySelectorAll(".lg-so").forEach(b => b.disabled = true);
         const nx = $.querySelector("#nx"); nx.textContent = "Davom etish"; nx.onclick = () => tarjima(i + 1);
@@ -28597,7 +28602,7 @@ function muhodasaDars(lv, j) {
 }
 // Lug'at darsi: 1) kartochkalar (rasm, so'z, ko'pligi, tarjima, ovoz) 2) mashq: ma'noni tanlash / arabchani tanlash / eshitib tanlash
 function lugatDars(lv, j) {
-  const T = LUGAT[lv][j], W = T.w.map((w, i) => ({ ar: w[0], pl: w[1], uz: w[2], mis: w[3], img: `lugat/${lv}-${j}-${i}.jpg` }));
+  const T = LUGAT[lv][j], W = T.w.map((w, i) => ({ ar: w[0], pl: w[1], uz: w[2], mis: w[3], img: `lugat/${lv}-${j}-${i}.jpg${RASM_YANGI.has(`${lv}-${j}-${i}`) ? "?v=1209" : ""}` }));
   const say = s => tts(s.replace(/ — | # | \/ /g, "، "));  // savol-javob, zid so'zlar va variantlarning hammasi o'qiladi
   const yopish = () => { mode = "home"; render(); };
   // 2026-11-24 (rahbar, Itqon uslubi): har so'z holati — bil (bilaman), tak (takrorlayman), kor (ko'rganman); yo'q = ko'rmagan
@@ -28640,9 +28645,13 @@ function lugatDars(lv, j) {
       <div class="opts">${o.map((x, k) => `<button class="o ${t === 1 ? "ar" : ""}" data-k="${k}">${t === 1 ? x.ar : x.uz}</button>`).join("")}</div>
       <div class="fb" id="fb"></div><button class="main" id="nx" disabled>Keyingi</button>`;
     $.querySelector("#lx").onclick = yopish;
-    if (t === 2) { $.querySelector("#pl").onclick = () => say(w.ar); setTimeout(() => say(w.ar), 300); }
+    if (t === 2) {
+      const yoz = () => setTimeout(() => { const pl = $.querySelector("#pl"); if (ovozXato && pl && !$.querySelector("#ovyoz")) pl.insertAdjacentHTML("afterend", `<div id="ovyoz" class="big ar">${w.ar}</div><p class="lg-s">Ovoz chiqmadi — so'zni o'qib, ma'nosini tanlang</p>`); }, 3200);
+      $.querySelector("#pl").onclick = () => { say(w.ar); yoz(); }; setTimeout(() => say(w.ar), 300); yoz();
+    }
     $.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
-      const ok = o[+b.dataset.k] === w; if (ok && !Q[i].r) ball++; else if (!ok) Q.push({ w, t, r: 1 });
+      // 2026-12-09 (Shodiya): xato so'z oxirida faqat BIR marta qayta so'raladi — test cheksiz cho'zilmasin
+      const ok = o[+b.dataset.k] === w; if (ok && !Q[i].r) ball++; else if (!ok && !Q[i].r) Q.push({ w, t, r: 1 });
       if (!ok) holQoy(w, "tak"); else if (!Q[i].r && hol(w) !== "tak") holQoy(w, "bil");  // xato — oxirida yana so'raladi; yulduz faqat birinchi urinishdagi to'g'ri javobdan
       sfx(ok ? "togri" : "xato");
       $.querySelectorAll(".opts button").forEach((x, k) => { x.disabled = true; if (o[k] === w) x.classList.add("ok"); });
