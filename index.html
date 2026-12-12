@@ -959,7 +959,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v274";
+const VERSION = "v275";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -1035,7 +1035,7 @@ const arOvoz = () => "speechSynthesis" in window && speechSynthesis.getVoices().
 if ("speechSynthesis" in window) speechSynthesis.getVoices();  // ovozlar ro'yxatini oldindan yuklash
 // onlayn ovoz: Google 200 belgidan uzun matnni o'qimaydi, shuning uchun bo'laklab ketma-ket o'qiladi
 // 2026-12-09 (Shodiya): almashtirilgan lug'at rasmlari — eski rasm keshdan chiqmasin
-const RASM_YANGI = new Set(["1-1-0", "1-3-14", "1-1-4", "1-1-7", "1-1-8", "1-1-12", "1-2-11", "1-2-13", "1-3-3", "1-3-13", "1-3-27", "1-3-40", "1-3-58", "1-3-61"]);
+const RASM_YANGI = new Set(["1-1-0", "1-3-14", "1-1-4", "1-1-7", "1-1-8", "1-1-12", "1-2-11", "1-2-13", "1-3-3", "1-3-13", "1-3-27", "1-3-40", "1-3-58", "1-3-61", "1-3-83"]);
 let gA = null, ovozXato = false;  // 2026-12-09: ovoz chiqmasa (iPad Telegram) — tinglash savolida so'z yozuvi ko'rsatiladi
 function gtts(text) {
   if (gA) { gA.onended = null; gA.pause(); }
@@ -28602,7 +28602,7 @@ function muhodasaDars(lv, j) {
 }
 // Lug'at darsi: 1) kartochkalar (rasm, so'z, ko'pligi, tarjima, ovoz) 2) mashq: ma'noni tanlash / arabchani tanlash / eshitib tanlash
 function lugatDars(lv, j) {
-  const T = LUGAT[lv][j], W = T.w.map((w, i) => ({ ar: w[0], pl: w[1], uz: w[2], mis: w[3], img: `lugat/${lv}-${j}-${i}.jpg${RASM_YANGI.has(`${lv}-${j}-${i}`) ? "?v=1209" : ""}` }));
+  const T = LUGAT[lv][j], W = T.w.map((w, i) => ({ ar: w[0], pl: w[1], uz: w[2], mis: w[3], img: `lugat/${lv}-${j}-${i}.jpg${RASM_YANGI.has(`${lv}-${j}-${i}`) ? "?v=1212" : ""}` }));
   const say = s => tts(s.replace(/ — | # | \/ /g, "، "));  // savol-javob, zid so'zlar va variantlarning hammasi o'qiladi
   const yopish = () => { mode = "home"; render(); };
   // 2026-11-24 (rahbar, Itqon uslubi): har so'z holati — bil (bilaman), tak (takrorlayman), kor (ko'rganman); yo'q = ko'rmagan
