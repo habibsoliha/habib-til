@@ -959,7 +959,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v275";
+const VERSION = "v276";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -28951,11 +28951,11 @@ function hxHarf(k) {
 // Video darslar: montajor tayyorlagan qisqa YouTube darslar (Ahmadov Habibulloh kanali), tartib bilan
 // A2 nahv videolari (A2-nahv-reja.md, 28 dars tartibida)
 var VIDEO_A2 = [
-  ["WrfcWBxZLGQ", "Kalom va uning qismlari", "الكَلامُ وَأَقْسامُهُ", ""],
-  ["yl9mRGGAmhk","Mu'rab va mabniy","المُعْرَبُ وَالمَبْنِيُّ",""],
-  ["xMuzGXBR_2A","Asosiy harakatlar va e'rob","الحَرَكاتُ الأَساسِيَّةُ وَالإِعْرابُ",""],
-  ["7E26xffYOdE","Ikkilik va ko'pliklar e'robi","إِعْرابُ المُثَنّى وَالجُموعِ",""],
-  ["o6RV4ECINmA","Besh ism","الأَسْماءُ الخَمْسَةُ",""],
+  ["RjwkZWhavEw", "Kalom va uning qismlari", "الكَلامُ وَأَقْسامُهُ", ""],
+  ["nBFGOZprgPQ","Mu'rab va mabniy","المُعْرَبُ وَالمَبْنِيُّ",""],
+  ["yz4GEZP_Hac","Asosiy harakatlar va e'rob","الحَرَكاتُ الأَساسِيَّةُ وَالإِعْرابُ",""],
+  ["vbAR0l3OgTY","Ikkilik va ko'pliklar e'robi","إِعْرابُ المُثَنّى وَالجُموعِ",""],
+  ["A7LgJIwRaeU","Besh ism","الأَسْماءُ الخَمْسَةُ",""],
   ["7aMyFKJXKBU","Fe'l tuslanishi","إِسْنادُ الأَفْعالِ إِلى الضَّمائِرِ",""],
   ["qQIXBhiFQrk","Muzori' fe'lni nasb va jazm qiluvchilar","نَواصِبُ المُضارِعِ وَجَوازِمُهُ",""],
   ["URuj5i0czzc","Besh fe'l","الأَفْعالُ الخَمْسَةُ",""],
@@ -29019,40 +29019,40 @@ var NAHV_TEST_A2 = [
 function vL(lv) { return lv === 2 ? VIDEO_A2 : VIDEO_DARSLAR; }
 function tL(lv) { return lv === 2 ? NAHV_TEST_A2 : NAHV_TEST; }
 var VIDEO_DARSLAR = [
-  ["cX-p-S8SH28", "Muzakkar va muannas", "طَالِبٌ ← طَالِبَةٌ · ta marbuta bilan muannas yasash", "2:21"],
-  ["aUCfTMbU28I", "Ya an-nisba (-lik qo'shimchasi)", "مِصْرُ ← مِصْرِيٌّ · مِصْرِيَّةٌ", "3:36"],
-  ["B4yJOib1U04", "Kishilik olmoshlari", "أَنَا · أَنْتَ / أَنْتِ · هُوَ / هِيَ", "4:08"],
-  ["rSS5fqo-x7g", "Egalik qo'shimchalari", "كِتَابِي · كِتَابُكَ / كِتَابُكِ · كِتَابُهُ / كِتَابُهَا", "3:56"],
+  ["FEcLoRJJr2A", "Muzakkar va muannas", "طَالِبٌ ← طَالِبَةٌ · ta marbuta bilan muannas yasash", "2:21"],
+  ["TyvJEiHfNwA", "Ya an-nisba (-lik qo'shimchasi)", "مِصْرُ ← مِصْرِيٌّ · مِصْرِيَّةٌ", "3:36"],
+  ["b6BDqk4Z8gA", "Kishilik olmoshlari", "أَنَا · أَنْتَ / أَنْتِ · هُوَ / هِيَ", "4:08"],
+  ["uYHqrNMKLgM", "Egalik qo'shimchalari", "كِتَابِي · كِتَابُكَ / كِتَابُكِ · كِتَابُهُ / كِتَابُهَا", "3:56"],
   // 2026-11-10 montajor: NAHV_LV tartibida (5 ishora, 6 tuslanish, 7 ko'plik, 8 muannas ko'plik)
-  ["ow3T1tL5Huo", "Ko'rsatish olmoshlari", "هَذَا · هَذِهِ · ذَلِكَ · تِلْكَ", ""],
-  ["DgyJOqc9-sg", "Fe'llarning tuslanishi", "يَسْكُنُ · تَسْكُنُ · تَسْكُنِينَ · أَسْكُنُ · نَسْكُنُ", ""],
-  ["sEHHGwlE3WQ", "Ko'plik (al-jam')", "كِتَابٌ ← كُتُبٌ · طَالِبٌ ← طُلَّابٌ · أُسْتَاذٌ ← أَسَاتِذَةٌ", ""],
-  ["SlRQy0wjX70", "Muannas solim ko'plik", "طَالِبَةٌ ← طَالِبَاتٌ · مُعَلِّمَةٌ ← مُعَلِّمَاتٌ", ""],
-  ["YECZpFC2xeQ", "Muzakkar solim ko'plik", "مُدَرِّسٌ ← مُدَرِّسُونَ / مُدَرِّسِينَ", "3:20"],
-  ["dZr9WP0EY6s", "Ikkilik (mutanno)", "كِتَابٌ ← كِتَابَانِ / كِتَابَيْنِ", ""],
-  ["-WuGHQNyCO4", "Noaniq va aniq ot", "كِتَابٌ ← الْكِتَابُ", "6:07"],
-  ["8C4O7bKVoxE", "Izofa", "كِتَابُ الطَّالِبِ", "4:48"],
-  ["8qqd9b4D5jQ", "Izofa turlari", "كِتَابُ الطَّالِبِ · كِتَابُهُ · كِتَابُ طَالِبٍ", "4:09"],
-  ["1bJgXCJJOqA", "Gap turlari", "ismiy gap · fe'liy gap", "4:47"],
-  ["M41vPovCrlQ", "Mubtado va xabar", "الْبَيْتُ كَبِيرٌ", "4:29"],
-  ["YE-8oVAqWmM", "Gapda ليس", "لَيْسَ الْبَيْتُ كَبِيرًا", ""],
-  ["fYdboGNtWqM", "Fe'l va foil", "كَتَبَ الطَّالِبُ", ""],
-  ["G6LlDGwi35Q", "Foil", "الفاعِل", ""],
-  ["ssAzkSMTHa0", "Tartib sonlar", "الأَعْدادُ التَّرْتيبِيَّة", ""],
-  ["HGH_9X403yU", "Jor harflari", "فِي · عَلَى · مِنْ · إِلَى", ""],
-  ["R8ltwSEZu6E", "Bog'lovchi harflar", "وَ · فَـ · ثُمَّ", ""],
-  ["MkCBT7nbr2Q", "Sanoq sonlar 20–90", "الأَعْدادُ (٢٠–٩٠)", ""],
-  ["9McEv4hLNio", "So'roq so'zlari", "أَدَواتُ الاِسْتِفْهامِ", ""],
-  ["5ivgJqSusjI", "Son va sanalmish (1–10)", "العَدَدُ وَالمَعْدودُ", ""],
-  ["QrQXR2NkKWw", "Sifat va sifatlanmish", "الصِّفَةُ وَالمَوْصوفُ", ""],
-  ["Z7tykp8hzg0", "Buyruq fe'li", "فِعْلُ الأَمْرِ", ""],
-  ["bhTcrLKrawk", "O'tgan zamon fe'li", "الفِعْلُ الماضي", ""],
-  ["VAbIQbWHofE", "أنْ + hozirgi zamon", "أَنْ + المُضارِعُ", ""],
-  ["c8IdijbxxuM", "لا bilan inkor va taqiq", "لا النّافِيَةُ وَالنّاهِيَةُ", ""],
-  ["Liv3bcY-a2w", "Hozirgi va kelasi zamon", "سَـ / سَوْفَ", ""],
-  ["EdyuXbquSjs", "لكنّ bog'lovchisi", "لكِنَّ", ""],
-  ["nI7kyDbuhbg", "Ko'plikda tuslash", "هُمْ / هُنَّ", ""],
-  ["wpmkoVSq2ok", "Ranglar", "الأَلْوانُ", ""],
+  ["bkHkMblqQmw", "Ko'rsatish olmoshlari", "هَذَا · هَذِهِ · ذَلِكَ · تِلْكَ", ""],
+  ["mweX7hUsnGw", "Fe'llarning tuslanishi", "يَسْكُنُ · تَسْكُنُ · تَسْكُنِينَ · أَسْكُنُ · نَسْكُنُ", ""],
+  ["sxOTYuvsPuU", "Ko'plik (al-jam')", "كِتَابٌ ← كُتُبٌ · طَالِبٌ ← طُلَّابٌ · أُسْتَاذٌ ← أَسَاتِذَةٌ", ""],
+  ["ZC8o5G2D68U", "Muannas solim ko'plik", "طَالِبَةٌ ← طَالِبَاتٌ · مُعَلِّمَةٌ ← مُعَلِّمَاتٌ", ""],
+  ["AuOHfZlLvVs", "Muzakkar solim ko'plik", "مُدَرِّسٌ ← مُدَرِّسُونَ / مُدَرِّسِينَ", "3:20"],
+  ["liUDtL5uGog", "Ikkilik (mutanno)", "كِتَابٌ ← كِتَابَانِ / كِتَابَيْنِ", ""],
+  ["icswnpiL51w", "Noaniq va aniq ot", "كِتَابٌ ← الْكِتَابُ", "6:07"],
+  ["WpapgVyYuY4", "Izofa", "كِتَابُ الطَّالِبِ", "4:48"],
+  ["0GtV6UfxBXg", "Izofa turlari", "كِتَابُ الطَّالِبِ · كِتَابُهُ · كِتَابُ طَالِبٍ", "4:09"],
+  ["F3Gh4Y_NoSw", "Gap turlari", "ismiy gap · fe'liy gap", "4:47"],
+  ["DxkrnUSJfFY", "Mubtado va xabar", "الْبَيْتُ كَبِيرٌ", "4:29"],
+  ["Db9Af-fyhWc", "Gapda ليس", "لَيْسَ الْبَيْتُ كَبِيرًا", ""],
+  ["Dw9YOPFbluA", "Fe'l va foil", "كَتَبَ الطَّالِبُ", ""],
+  ["Z7y0OiiXBVY", "Foil", "الفاعِل", ""],
+  ["iDINyk8NUwc", "Tartib sonlar", "الأَعْدادُ التَّرْتيبِيَّة", ""],
+  ["vmxBGJrq_qU", "Jor harflari", "فِي · عَلَى · مِنْ · إِلَى", ""],
+  ["5p7cBcjKfMg", "Bog'lovchi harflar", "وَ · فَـ · ثُمَّ", ""],
+  ["O_Dy4rjytZ0", "Sanoq sonlar 20–90", "الأَعْدادُ (٢٠–٩٠)", ""],
+  ["IrxOoovliXA", "So'roq so'zlari", "أَدَواتُ الاِسْتِفْهامِ", ""],
+  ["WTeNncJzN3E", "Son va sanalmish (1–10)", "العَدَدُ وَالمَعْدودُ", ""],
+  ["J6MGwnI1HUQ", "Sifat va sifatlanmish", "الصِّفَةُ وَالمَوْصوفُ", ""],
+  ["vN9TKu9nxmM", "Buyruq fe'li", "فِعْلُ الأَمْرِ", ""],
+  ["IFUfOLFliAw", "O'tgan zamon fe'li", "الفِعْلُ الماضي", ""],
+  ["Xo0YxByiFXI", "أنْ + hozirgi zamon", "أَنْ + المُضارِعُ", ""],
+  ["AKejmK28b3Q", "لا bilan inkor va taqiq", "لا النّافِيَةُ وَالنّاهِيَةُ", ""],
+  ["0DCvDOceR7w", "Hozirgi va kelasi zamon", "سَـ / سَوْفَ", ""],
+  ["vBDoKgmtrnw", "لكنّ bog'lovchisi", "لكِنَّ", ""],
+  ["jl6hD5M7pp8", "Ko'plikda tuslash", "هُمْ / هُنَّ", ""],
+  ["zihoBHgwUPk", "Ranglar", "الأَلْوانُ", ""],
 ];
 // A1 nahv yo'nalishidagi j-mavzu videosi; ko'rilgach mavzu o'tilgan hisoblanadi (keyingisi ochiladi)
 function videoDars(i, lv = 1) {
