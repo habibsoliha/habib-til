@@ -920,7 +920,7 @@ const mem = {};
   document.head.appendChild(st); })();
 // tugmasiz: telefon (yoki Telegram) qorong'i rejimda bo'lsa — o'zi yoqiladi
 const tunMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-const tunQoy = () => { const v = tg && tg.initData && tg.colorScheme ? tg.colorScheme === "dark" : !!(tunMQ && tunMQ.matches); document.documentElement.classList.toggle("tun", v); if (!v && document.body) { document.querySelectorAll("[data-tn]").forEach(e => { e.style.removeProperty("background"); e.style.removeProperty("border-color"); delete e.dataset.tn; }); document.querySelectorAll("[data-tnc]").forEach(e => { e.style.removeProperty("color"); delete e.dataset.tnc; }); } else if (v && typeof window.tunIshla === "function") window.tunIshla(); return v; };
+const tunQoy = () => { const v = tg && tg.initData && tg.colorScheme ? tg.colorScheme === "dark" : !!(tunMQ && tunMQ.matches); document.documentElement.classList.toggle("tun", v); if (!v && document.body) { document.querySelectorAll("[data-tn]").forEach(e => { e.style.removeProperty("background"); e.style.removeProperty("border-color"); if (e.dataset.tnBg) e.style.setProperty("background", e.dataset.tnBg); if (e.dataset.tnBc) e.style.setProperty("border-color", e.dataset.tnBc); delete e.dataset.tn; delete e.dataset.tnBg; delete e.dataset.tnBc; }); document.querySelectorAll("[data-tnc]").forEach(e => { if (e.dataset.tnc === "1") { e.style.removeProperty("color"); if (e.dataset.tnCl) e.style.setProperty("color", e.dataset.tnCl); } delete e.dataset.tnc; delete e.dataset.tnCl; }); } else if (v && typeof window.tunIshla === "function") window.tunIshla(); return v; };
 tunQoy();
 try { tunMQ && tunMQ.addEventListener("change", tunQoy); } catch {}
 try { tg && tg.onEvent && tg.onEvent("themeChanged", tunQoy); } catch {}
@@ -936,10 +936,10 @@ try { tg && tg.onEvent && tg.onEvent("themeChanged", tunQoy); } catch {}
       const cs = getComputedStyle(e), b = rgb(cs.backgroundColor), bi = cs.backgroundImage;
       const gradOch = bi && bi !== "none" && !/url\(/.test(bi) && ochGrad(bi);
       if ((b && b[3] > .4 && yor(b) > .78 && (bi === "none" || gradOch)) || gradOch) {
-        e.style.setProperty("background", "#17251e", "important"); e.style.setProperty("border-color", "#2e3b33", "important"); e.dataset.tn = "1"; qor.add(e); } }
-    for (const e of document.body.querySelectorAll("*")) { if (e.dataset.tnc) continue; const c = rgb(getComputedStyle(e).color); if (!c || yor(c) > .5) continue;
+        e.dataset.tnBg = e.style.getPropertyValue("background"); e.dataset.tnBc = e.style.getPropertyValue("border-color"); e.style.setProperty("background", "#17251e", "important"); e.style.setProperty("border-color", "#2e3b33", "important"); e.dataset.tn = "1"; qor.add(e); } }
+    for (const e of document.body.querySelectorAll("*:not([data-tnc])")) { const c = rgb(getComputedStyle(e).color); if (!c || yor(c) > .5) continue;
       let p = e, bg = null; while (p && p !== document.body) { if (p.dataset && p.dataset.tn) { bg = "q"; break; } const pb = rgb(getComputedStyle(p).backgroundColor); if ((pb && pb[3] > .4) || (getComputedStyle(p).backgroundImage !== "none")) { bg = "b"; break; } p = p.parentElement; }
-      if (bg === "q" || !p || p === document.body) { e.style.setProperty("color", "#e8e4d8", "important"); e.dataset.tnc = "1"; } }
+      if (bg === "q" || !p || p === document.body) { e.dataset.tnCl = e.style.getPropertyValue("color"); e.style.setProperty("color", "#e8e4d8", "important"); e.dataset.tnc = "1"; } else e.dataset.tnc = "0"; }
   };
   new MutationObserver(() => { if (!tm) tm = requestAnimationFrame(ishla); }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("load", ishla); window.tunIshla = ishla;
@@ -968,7 +968,8 @@ const sinx = (() => {
     const vt = vaqtlar(), data = {}, keys = hammasi ? Object.keys(localStorage).filter(x => x.startsWith("alif_") && x[5] !== "_").map(x => x.slice(5)) : [...navbat];
     navbat = new Set();
     for (const key of keys) { const raw = localStorage.getItem("alif_" + key); if (raw == null) continue; try { data[key] = { v: JSON.parse(raw), t: vt[key] || (tg && tg.initData ? 1 : 0) }; } catch {} }
-    try { const r = await fetch(SERVER + "/holat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...k, data }) }); return r.ok ? r.json() : null; } catch { return null; }
+    const qayta = () => { if (!hammasi) { Object.keys(data).forEach(x => navbat.add(x)); clearTimeout(tm); tm = setTimeout(() => yubor(false), 30000); } return null; };
+    try { const r = await fetch(SERVER + "/holat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...k, data }) }); return r.ok ? r.json() : qayta(); } catch { return qayta(); }
   };
   return {
     ulangan, kim,
@@ -981,20 +982,22 @@ const sinx = (() => {
         try { localStorage.setItem("alif_" + key, JSON.stringify(x.v)); cloud && cloud.setItem("alif_" + key, JSON.stringify(x.v)); } catch {}
       }
       try { localStorage.setItem("alif__t", JSON.stringify(vt)); } catch {}
-      if (o && typeof render === "function") { try { restorePos(); render(); } catch {} }
+      if (o && typeof render === "function" && mode === "home") { try { restorePos(); render(); } catch {} }
     },
     async ula(oyna) {  // Android: Telegram bot orqali kirish
-      if (!SERVER) return alert("Server hali sozlanmagan");
-      let n; try { n = await (await fetch(SERVER + "/ula/yangi")).json(); } catch { return alert("Internet aloqasini tekshiring"); }
+      const qayt = () => { if (oyna && oyna.tagName === "BUTTON") oyna.disabled = false; const b = document.getElementById("tgUla"); if (b) b.disabled = false; };
+      if (!SERVER) { qayt(); return alert("Server hali sozlanmagan"); }
+      if (!confirm("Telegram akkauntingizga ulanasizmi? Ulangandan keyin Telegram'dagi natijalaringiz shu yerda ham chiqadi (ikkalasida bir xil kalit bo'lsa, Telegram'dagisi olinadi).")) return qayt();
+      let n; try { n = await (await fetch(SERVER + "/ula/yangi")).json(); } catch { qayt(); return alert("Internet aloqasini tekshiring"); }
       window.open(n.link, "_blank");
-      if (oyna) oyna.textContent = "Telegram'da «Start» ni bosing, so'ng shu yerga qayting…";
+      if (oyna) oyna.textContent = "Telegram'da «Start» va «Ha, ulash» ni bosing, so'ng shu yerga qayting…";
       for (let j = 0; j < 100; j++) {
         await new Promise(s => setTimeout(s, 3000));
         let h; try { h = await (await fetch(SERVER + "/ula/holat?nonce=" + n.nonce)).json(); } catch { continue; }
         if (h.xato) break;
         if (h.id) { localStorage.setItem("alif__ula", JSON.stringify(h)); localStorage.removeItem("alif__t"); await this.boshla(); location.reload(); return; }
       }
-      if (oyna) oyna.textContent = "Ulanmadi — qayta urinib ko'ring";
+      if (oyna) oyna.textContent = "Ulanmadi — qayta urinib ko'ring"; qayt();
     },
   };
 })();
@@ -1005,8 +1008,8 @@ function loadCloud(cb) {
   // 2026-12-14: avval faqat ~20 kalit o'qilardi — bo'lim/insho natijalari faqat localStorage'da qolib,
   // Telegram WebView xotirasini tozalaganda o'quvchi «boshidan boshlanardi». Endi bulutdagi HAMMA alif_ kalitlar o'qiladi.
   const t = setTimeout(done, 6000);
-  const qoy = vals => { let o = 0; if (vals) for (const k in vals) if (vals[k]) { try { const v = JSON.parse(vals[k]); if (JSON.stringify(mem[k.slice(5)]) !== vals[k]) o++; mem[k.slice(5)] = v; try { localStorage.setItem(k, vals[k]); } catch {} } catch {} } return o; };
-  const oxiri = o => { clearTimeout(t); if (!called) return done(); if (o && typeof render === "function") { try { restorePos(); render(); } catch {} } };  // kech kelsa ham qo'llanadi
+  const qoy = vals => { let o = 0, vt = {}; try { vt = JSON.parse(localStorage.getItem("alif__t")) || {}; } catch {} if (vals) for (const k in vals) if (vals[k]) { if (vt[k.slice(5)] && localStorage.getItem(k) != null) continue; try { const v = JSON.parse(vals[k]); if (JSON.stringify(mem[k.slice(5)]) !== vals[k]) o++; mem[k.slice(5)] = v; try { localStorage.setItem(k, vals[k]); } catch {} } catch {} } return o; };
+  const oxiri = o => { clearTimeout(t); if (!called) return done(); if (o && typeof render === "function" && mode === "home") { try { restorePos(); render(); } catch {} } };  // kech kelsa ham qo'llanadi
   try {
     cloud.getKeys((err, all) => {
       const keys = (!err && all ? all : []).filter(k => k.startsWith("alif_"));
@@ -1037,7 +1040,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v281";
+const VERSION = "v284";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3078,6 +3081,14 @@ function profileBox(streak, total) {
   return `<div class="pbox"><div class="av" title="Rasmni o'zgartirish" style="cursor:pointer;position:relative">${av}<i style="position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:13px;background:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3)">📷</i></div><div class="pinfo"><b class="pname">${name} <span class="pedit">✏️</span></b><small>Ketma-ket <b>${streak}</b> kun kirdi</small></div>
     <div class="pstat"><span>🔥 ${streak}</span><span>⭐ ${total}</span></div></div>`;
 }
+// yozuv hajmi (profilda A− / A+): butun ilova masshtabi, 85%–140%
+const SHRIFT = [.85, .92, 1, 1.1, 1.2, 1.3, 1.4];
+const shriftK = () => { const v = +store.get("shrift", 1); return SHRIFT.includes(v) ? v : 1; };
+const shriftQoy = () => { document.documentElement.style.zoom = shriftK() === 1 ? "" : String(shriftK()); };
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".shr-btn"); if (!b) return;
+  const j = Math.max(0, Math.min(SHRIFT.length - 1, SHRIFT.indexOf(shriftK()) + +b.dataset.d)); store.set("shrift", SHRIFT[j]); shriftQoy();
+  const q = document.getElementById("shrQ"); if (q) q.textContent = Math.round(SHRIFT[j] * 100) + "%"; });
+shriftQoy();
 let tilPapka = false;  // bosh sahifa: Fonetika va Arab tili kartalari; Arab tili ichida A1–C2
 function levelsScreen(streak, total) {
   const PRE = LESSONS.slice(0, PRE_N), d = PRE.filter(l => store.get("lesson" + l.n, null)).length, p = Math.round(d * 100 / PRE.length);
@@ -22648,11 +22659,11 @@ function ustozYol() {
   const k = ustozTanlangan(), joy = n => { const r = n.closest(".node-row"), x = parseFloat(r.style.getPropertyValue("--x")), w = map.clientWidth;
     const px = x / 100 * w + (x >= 50 ? 46 : -106); return [Math.max(4, Math.min(w - 64, px)), r.offsetTop + r.offsetHeight / 2 - 60]; };
   const u = document.createElement("div"); u.className = "ust"; u.innerHTML = `<div class="uf ${USTOZLAR[k][5] ? "spr" : ""}">${ustozSvg(k)}</div><div class="ut-gap"></div>`;
-  const key = "ustozJoy" + stage, old = store.get(key, null), oldN = old != null && map.querySelector(`.node[data-k="${old}"]`), [x, y] = joy(cur);
+  const key = "ustozJoy" + (bolim != null && level ? `b${level}-${bolim}` : stage), old = store.get(key, null), oldN = old != null && map.querySelector(`.node[data-k="${old}"]`), [x, y] = joy(cur);
   const qoy = ([a, b]) => { u.style.left = a + "px"; u.style.top = b + "px"; };
   qoy(oldN && old !== +cur.dataset.k ? joy(oldN) : [x, y]); map.appendChild(u);
   if (oldN && old !== +cur.dataset.k) { u.classList.add("yur"); u.dataset.yon = joy(oldN)[0] > x ? "-1" : "1"; setTimeout(() => qoy([x, y]), 400); setTimeout(() => u.classList.remove("yur"), 2400); }
-  store.set(key, +cur.dataset.k);
+  if (old !== +cur.dataset.k) store.set(key, +cur.dataset.k);
   const gap = u.querySelector(".ut-gap"), ayt = () => { if (!u.isConnected) return clearInterval(ustozT); gap.textContent = nasihat(); gap.classList.add("on"); setTimeout(() => gap.classList.remove("on"), 4500); };
   setTimeout(ayt, 2600); ustozT = setInterval(ayt, 11000); u.onclick = ayt;
 }
@@ -22715,7 +22726,7 @@ function bolimScreen() {
     : `<div class="video">🕰️<br>Bu bo'lim mavzulari tez orada qo'shiladi</div>`);
   $.querySelector(".back").onclick = () => { bolim = null; render(); };
   $.querySelector("#imt").onclick = () => yonalishImtihon(level, bolim);
-  drawTrail();
+  drawTrail(); setTimeout(ustozYol, 60);  // 2026-12-14: odamcha bo'lim xaritalarida ham (nahv, sarf, lug'at...)
   $.querySelectorAll(".map button.place:not([disabled])").forEach(b => b.onclick = () => b.dataset.pl != null ? showPlace(+b.dataset.pl) : showUz(b.dataset.uz));
   if (bolim === 2) $.querySelector("h2.a1h").insertAdjacentHTML("afterend", `<div style="margin:8px 0">${HX_QOIDA.map(([sar, Q]) => `<details class="fb ok" style="text-align:left"><summary><b>${sar}</b></summary><ol style="margin:8px 0 0 18px;padding:0;line-height:1.6">${Q.map(q => `<li>${q}</li>`).join("")}</ol></details>`).join("")}
     <p class="tk-n">Manba: «فن الكتابة الصحيحة», «فن الكتابة والتعبير»</p></div>`);
@@ -29270,7 +29281,7 @@ function mevaHolat() {
   return { ...s, bugunUzildi: s.kun === t };
 }
 function daraxt() {
-  const H = mevaHarflar(); if (!H.length) return "";
+  const H = mevaHarflar(); if (!H.length) return `<div class="daraxt"><div class="toj"><img class="dr-rasm" src="img/daraxt.png" alt=""></div><div class="savat">🌱 <small>Birinchi darsni tugating — daraxtda oltin meva chiqadi</small></div></div>`;  // 2026-12-14: yangi o'quvchida ham daraxt ko'rinsin
   const s = mevaHolat(), pish = s.bugunUzildi ? -1 : new Date().getDate() % H.length;
   // daraxt rasmi (SVG): yer, shoxli tana va bir necha doiradan iborat dumaloq toj; mevalar toj ichida spiral bo'ylab
   // jonliroq: orqa (to'q) va old (och) barg qatlamlari, yorug'lik tomonidan yaltirash, toj orasidan ko'rinadigan shoxlar,
@@ -29958,7 +29969,7 @@ function dunyoXarita() {
       <button id="dn-katta" title="Katta ekranda ochish" style="position:absolute;top:6px;right:6px;z-index:3;width:34px;height:34px;border-radius:10px;border:2px solid #c9a24a;background:rgba(255,251,240,.92);font-size:18px;line-height:1;padding:0">⛶</button></div>
     <div class="dn-uz"><b>🇺🇿 Nahv yo'li — O'zbekiston:</b> ${uz.map(([s, a, n]) => `<span>${s} ${a}/${n}</span>`).join(" · ")}</div>
     <ol class="dn-list">${H.map(d => `<li class="${d.holat}">${d.f} ${d.n} <small>${DARAJALAR[d.lv].code} · ${YONALISH[d.b]}</small>${d.holat === "joriy" ? ` <em>${Math.round(d.foiz * 100)}%</em>` : d.holat === "tugadi" ? " ✓" : ""}</li>`).join("")}</ol>
-    <button class="o" id="dn-film">▶ Multfilmni qayta ko'rish</button></div>`;
+    <button class="o" id="dn-film">▶ Multfilmni qayta ko'rish</button><div style="height:calc(96px + env(safe-area-inset-bottom))"></div></div>`;
   document.body.appendChild(o);
   o.querySelector("#dn-x").onclick = () => o.remove();
   o.onclick = e => { if (e.target === o) o.remove(); };
@@ -29969,7 +29980,7 @@ function dunyoXarita() {
     k.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:120;background:#10202a;overflow:auto;touch-action:pan-x pan-y pinch-zoom";
     const m = o.querySelector(".dn-map").cloneNode(true); m.querySelector("#dn-katta").remove();
     // Telegram webview'da 100vh va CSS foni noto'g'ri cho'zilardi — o'lcham pikselda, xarita esa alohida <img> (nuqtalar bilan bir xil o'lchamda)
-    const H = window.innerHeight, W = Math.round(H * 1024 / 666);
+    const H = Math.round((window.innerHeight - 88) / (parseFloat(document.documentElement.style.zoom) || 1)), W = Math.round(H * 1024 / 666);  // menyu va yozuv hajmi (zoom) hisobga olinadi
     m.style.cssText = `position:relative;height:${H}px;width:${W}px;min-width:${W}px;max-width:none;aspect-ratio:auto;border-radius:0;border:0;margin:0;flex:none;background:none`;
     const mi = m.querySelector(".dn-img"); mi.style.width = W + "px"; mi.style.height = H + "px";  // kartadagi xarita rasmi — piksel o'lchamda
     k.style.setProperty("background", "#10202a", "important");
@@ -30048,7 +30059,7 @@ function ilmNur() {
 }
 if (store.get("multfilm", 0)) ilmNur();  // yangi kelgan odamga birinchi bo'lib multfilm chiqadi (kirish animatsiyasiz)
 addEventListener("resize", () => { const m = $.querySelector(".map"); if (m) tuman(m); });
-loadCloud(() => { restorePos(); render(); sinx.boshla();
+loadCloud(() => { shriftQoy(); restorePos(); render(); sinx.boshla();
   if (!store.get("multfilm", 0)) setTimeout(multfilm, document.getElementById("ilmnur") ? 6700 : 300); });
 // burchakdagi xarita tugmasi (faqat xarita/menyu ekranlarida ko'rinadi)
 // Fon musiqasi: darajalar va bo'limlar ekranida takrorlanib chaladi, darsda va multfilmda o'chadi (🔊 tugmasi bilan o'chiriladi)
@@ -30347,6 +30358,7 @@ function profilScreen(oy) {
       <div style="font-family:system-ui"><b style="font-size:20px">${ism}</b><br><small style="color:#777">ID: ${tgId() || "—"}${u.username ? " · @" + u.username : ""}</small>${SERVER && !(tg && tg.initData) && !tgId() ? `<br><button onclick="this.disabled=true;sinx.ula(this)" style="margin-top:6px;background:#229ED9;color:#fff;border:0;border-radius:12px;padding:7px 12px;font:600 13px system-ui">✈️ Telegram orqali kirish</button>` : ""}</div><a href="https://t.me/AhmadovHabibulloh" target="_blank" style="margin-left:auto;align-self:flex-start;background:#0f6b45;color:#fff;border-radius:14px;padding:7px 10px;font:600 12px/1.25 system-ui;text-decoration:none;text-align:center;max-width:110px">🎓 Ustozlar davrasiga qo'shilish</a></div>
     <p style="font:600 16px system-ui;margin:6px 0">${unvon}</p>
     <p style="font:14px system-ui;color:#666;margin:4px 0">🎓 O'quvchi &nbsp; · &nbsp; 📅 ${birinchi.slice(0, 4)}-yil qo'shilgan${pullikQoldi() > 0 ? ` &nbsp; · &nbsp; 💳 obuna: <b style="color:${pullikQoldi() <= 3 ? "#c33" : "#2e9b4f"}">${pullikQoldi()} kun qoldi</b>` : ""}</p>
+    <div id="shrift" style="display:flex;align-items:center;gap:10px;margin:10px 0;font:600 15px system-ui"><span>🔠 Yozuv hajmi</span><span style="flex:1"></span><button class="o shr-btn" data-d="-1" style="width:44px;height:40px;padding:0;margin:0;font-size:15px">A−</button><b id="shrQ" style="min-width:48px;text-align:center">${Math.round(shriftK() * 100)}%</b><button class="o shr-btn" data-d="1" style="width:44px;height:40px;padding:0;margin:0;font-size:20px">A+</button></div>
     <div id="prKart" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">${KR("XP balansi", "⭐ " + store.get("xp", 0))}${KR("Umumiy o'qish", "⏱️ " + dk(jami))}${KR("O'tilgan darslar", "🏆 " + tugadi)}${KR(`Oxirgi 7 kun${foiz == null ? "" : ` <span style="color:${foiz >= 0 ? "#2e9b4f" : "#d33"}">${foiz >= 0 ? "↗" : "↘"} ${Math.abs(foiz)}%</span>`}`, "🗓️ " + dk(h7))}</div>
     ${seriyaKarta()}
     <div id="prTab" style="display:flex;border-bottom:1px solid #ddd;margin:8px 0 12px;font:600 15px system-ui">${["Monitoring", "Xazinalar", "Sertifikatlar", "Faollik"].map((t, k) => `<button data-t="${k}" style="all:unset;cursor:pointer;flex:1;text-align:center;padding:10px 0;${k === tab ? "border-bottom:3px solid #e8761a;color:#111" : "color:#777"}">${t}</button>`).join("")}</div>
