@@ -1037,7 +1037,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v279";
+const VERSION = "v280";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3113,7 +3113,7 @@ function levelsScreen(streak, total) {
           })()}`;
       })()}</div>
 <button class="main" id="dtest" style="margin:14px 0 4px">📝 Darajani tekshirish${(r => r ? ` · ${r.d}` : "")(store.get("dtest", null))}</button>
-    <div class="levels">${DARAJALAR.map((L, k) => ((y => !y || (y === "fonetika") === (k === 0))(store.get("yonalish", ""))) ? `
+    <div class="levels">${(y => DARAJALAR.map((L, k) => [L, k]).sort((p, q) => y === "til" ? (p[1] === 0) - (q[1] === 0) : 0))(store.get("yonalish", "")).map(([L, k]) => true ? `
       <button class="lv ${L.cls}" data-l="${k}">
         <span class="lv-code">${L.code}</span>
         <span class="lv-body"><span class="lv-ar ar">${L.ar}</span><b>${L.name}</b><small>${L.sub}</small>
