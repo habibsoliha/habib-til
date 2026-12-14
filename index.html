@@ -914,6 +914,36 @@ if (tg && /tdesktop|macos|weba|webk|unigram/i.test(tg.platform || "")) {
 }
 const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
 const mem = {};
+// --- tungi rejim (2026-12-14): butun sahifa ranglari teskari, rasm/video asl holida qoladi ---
+(() => { const st = document.createElement("style");
+  st.textContent = "html.tun{--kufi:none;--card:#16291f;--line:#2e3b33;--okbg:#14532d;--badbg:#7f1d1d;color-scheme:dark}html.tun{background:#0b1410}html.tun body,html.tun body[class]{background:linear-gradient(rgba(6,16,11,.9),rgba(6,16,11,.9)),url(img/naqsh-tile.png) center top/600px 150px repeat,#0b1410!important;background-attachment:fixed!important;color:var(--fg)}html.tun [style*='background:#fff'],html.tun [style*='background: #fff'],html.tun [style*='background:#f4f4f4'],html.tun .pcard,html.tun .pbox,html.tun .h-prog,html.tun .tanal{background:#16241d!important;color:#ece8dc!important}html.tun [style*='color:#222'],html.tun [style*='color:#333'],html.tun [style*='color:#444'],html.tun [style*='color:#555'],html.tun [style*='color:#666'],html.tun [style*='color:#777']{color:#cfd6cc!important}html.tun input,html.tun textarea,html.tun select{background:#0f1c16;color:#ece8dc;border-color:#2e3b33}";
+  document.head.appendChild(st); })();
+// tugmasiz: telefon (yoki Telegram) qorong'i rejimda bo'lsa — o'zi yoqiladi
+const tunMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+const tunQoy = () => { const v = tg && tg.initData && tg.colorScheme ? tg.colorScheme === "dark" : !!(tunMQ && tunMQ.matches); document.documentElement.classList.toggle("tun", v); if (!v && document.body) { document.querySelectorAll("[data-tn]").forEach(e => { e.style.removeProperty("background"); e.style.removeProperty("border-color"); delete e.dataset.tn; }); document.querySelectorAll("[data-tnc]").forEach(e => { e.style.removeProperty("color"); delete e.dataset.tnc; }); } else if (v && typeof window.tunIshla === "function") window.tunIshla(); return v; };
+tunQoy();
+try { tunMQ && tunMQ.addEventListener("change", tunQoy); } catch {}
+try { tg && tg.onEvent && tg.onEvent("themeChanged", tunQoy); } catch {}
+// ilovada yuzlab yorug' kartochkalar bor — tungi rejimda ularni JS o'zi topib qorong'ilashtiradi (yorug' fon → to'q, to'q matn → och)
+(() => {
+  const rgb = c => { const m = c && c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
+  const yor = c => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  const ochGrad = g => { const cs = [...g.matchAll(/rgba?\([^)]*\)/g)].map(m => rgb(m[0])).filter(Boolean); return cs.length && cs.every(c => yor(c) > .78 || c[3] < .15); };
+  let tm = 0;
+  const ishla = () => { tm = 0; if (!document.documentElement.classList.contains("tun")) return;
+    const els = document.body.querySelectorAll("*:not([data-tn])"), qor = new Set();
+    for (const e of els) { if (/^(IMG|VIDEO|CANVAS|SVG|PATH|IFRAME|SCRIPT|STYLE)$/i.test(e.tagName)) continue;
+      const cs = getComputedStyle(e), b = rgb(cs.backgroundColor), bi = cs.backgroundImage;
+      const gradOch = bi && bi !== "none" && !/url\(/.test(bi) && ochGrad(bi);
+      if ((b && b[3] > .4 && yor(b) > .78 && (bi === "none" || gradOch)) || gradOch) {
+        e.style.setProperty("background", "#17251e", "important"); e.style.setProperty("border-color", "#2e3b33", "important"); e.dataset.tn = "1"; qor.add(e); } }
+    for (const e of document.body.querySelectorAll("*")) { if (e.dataset.tnc) continue; const c = rgb(getComputedStyle(e).color); if (!c || yor(c) > .5) continue;
+      let p = e, bg = null; while (p && p !== document.body) { if (p.dataset && p.dataset.tn) { bg = "q"; break; } const pb = rgb(getComputedStyle(p).backgroundColor); if ((pb && pb[3] > .4) || (getComputedStyle(p).backgroundImage !== "none")) { bg = "b"; break; } p = p.parentElement; }
+      if (bg === "q" || !p || p === document.body) { e.style.setProperty("color", "#e8e4d8", "important"); e.dataset.tnc = "1"; } }
+  };
+  new MutationObserver(() => { if (!tm) tm = requestAnimationFrame(ishla); }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("load", ishla); window.tunIshla = ishla;
+})();
 const store = {
   get(k, d) {
     if (k in mem) return mem[k];
@@ -1007,7 +1037,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v278";
+const VERSION = "v279";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -2623,6 +2653,12 @@ function confetti(n = 40) {
     html body.lv-C1 .nlabel, html body.lv-C1.qMode h2 { border-color:#0f2a63 !important; color:#08183d !important; }
     html body.lv-C1::after { filter:sepia(1) saturate(3) hue-rotate(200deg) brightness(.9) !important; }
     .lv.lv-c1 { background:linear-gradient(160deg,#1c3f8a,#0f2a63 60%,#08183d) !important; border:1.5px solid rgba(232,199,102,.6) !important; } .lv-c1 .lv-ar, .lv-c1 .lv-code { color:#f3dc8f !important; } .lv-c1 .lv-code { border-color:rgba(232,199,102,.7) !important; }
+    /* 2026-12-14 impeccable audit: kontrast (WCAG AA) — dizayn o'zgarmaydi */
+    .lv.lv-pre { background:linear-gradient(160deg,#a89d82,#7a705b 60%,#4a4336) !important; }
+    .lv .lv-body b, .lv .lv-body small { text-shadow:0 1px 2px rgba(0,0,0,.45); }
+    .lv .lv-code { background:rgba(0,0,0,.24) !important; text-shadow:0 1px 2px rgba(0,0,0,.4); }
+    .tsiri { color:#6b5c3a !important; opacity:1 !important; }
+    .utepa .ut-gap { font-size:12.5px !important; padding:6px 9px !important; }
 
     /* har daraja foni: o'z rangidagi kufiy harflar */
     html body.lv-A1::after { filter:sepia(1) saturate(3) hue-rotate(130deg) brightness(.85) !important; opacity:.2 !important; }
@@ -2952,6 +2988,18 @@ const DARAJALAR = [
 let level = null;
 // o'quvchi kartochkasi: Telegram rasmi, ismi, necha kun ketma-ket kirgani va XP — to'rtburchak ichida
 // ism-familiyani o'quvchi o'zi kiritadi (natijalar jadvaliga ham shu ism boradi)
+// profil rasmini o'quvchi o'zi tanlaydi (2026-12-14): kichraytirib (bulut chegarasi 4 KB) saqlanadi
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest(".pbox .av")) return;
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = () => { const fl = inp.files && inp.files[0]; if (!fl) return; const img = new Image();
+    img.onload = () => { const S = 96, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), m = Math.min(img.width, img.height);
+      x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      let q = .8, d = c.toDataURL("image/jpeg", q); while (d.length > 3800 && q > .2) { q -= .1; d = c.toDataURL("image/jpeg", q); }
+      store.set("avatar", d); URL.revokeObjectURL(img.src); render(); };
+    img.src = URL.createObjectURL(fl); };
+  inp.click();
+});
 document.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest(".pname")) return;
   const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
@@ -3026,8 +3074,8 @@ function seriyaTekshir() {  // bosh sahifada: muzlagan bo'lsa — kuniga bir mar
 }
 function profileBox(streak, total) {
   const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, name = store.get("fullname", "") || [u.first_name, u.last_name].filter(Boolean).join(" ") || "Ism Familiya";
-  const av = u.photo_url ? `<img src="${u.photo_url}" alt="">` : `<span>${name[0].toUpperCase()}</span>`;
-  return `<div class="pbox"><div class="av">${av}</div><div class="pinfo"><b class="pname">${name} <span class="pedit">✏️</span></b><small>Ketma-ket <b>${streak}</b> kun kirdi</small></div>
+  const rasm = store.get("avatar", "") || u.photo_url, av = rasm ? `<img src="${rasm}" alt="">` : `<span>${name[0].toUpperCase()}</span>`;
+  return `<div class="pbox"><div class="av" title="Rasmni o'zgartirish" style="cursor:pointer;position:relative">${av}<i style="position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:13px;background:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3)">📷</i></div><div class="pinfo"><b class="pname">${name} <span class="pedit">✏️</span></b><small>Ketma-ket <b>${streak}</b> kun kirdi</small></div>
     <div class="pstat"><span>🔥 ${streak}</span><span>⭐ ${total}</span></div></div>`;
 }
 function levelsScreen(streak, total) {
@@ -3042,10 +3090,15 @@ function levelsScreen(streak, total) {
           let a = ls.filter(l => store.get("lesson" + l.n, null)).length, n = ls.length;
           if (k >= 1) BOLIMLAR.forEach((_, b) => { const T = b && bolimMavzu(b, k) || []; n += T.length; a += T.filter((_, j) => store.get(`bolim${b}-${k}-${j}`, null)).length; });
           return [L.code, a, n]; });
-        const dn = R.reduce((s, r) => s + r[1], 0), all = R.reduce((s, r) => s + r[2], 0), pa = Math.round(dn * 100 / all);
-        return `<div class="h-prog"><div><b>${pa}%</b><small>umumiy dastur: ${dn}/${all} mavzu</small></div>
+        // 2026-12-14 rahbar: fonetika va til (grammatika) alohida yo'nalish — foiz faqat tanlangani bo'yicha
+        const YN = store.get("yonalish", ""), RR = YN === "fonetika" ? R.slice(0, 1) : R.slice(1);
+        const dn = RR.reduce((s, r) => s + r[1], 0), all = RR.reduce((s, r) => s + r[2], 0), pa = all ? Math.round(dn * 100 / all) : 0;
+        if (!YN) return `<div class="h-prog" style="text-align:center"><b style="font-size:17px">Qaysi yo'nalishdan boshlaysiz?</b>
+          <div style="display:flex;gap:8px;margin-top:10px"><button class="main yn-tan" data-y="fonetika" style="flex:1;margin:0">🔤 Fonetika<br><small style="font-weight:400">harflar va o'qish</small></button>
+          <button class="main yn-tan" data-y="til" style="flex:1;margin:0">📘 Arab tili<br><small style="font-weight:400">A1 → C2 grammatika</small></button></div></div>`;
+        return `<div class="h-prog"><div><b>${pa}%</b><small>${YN === "fonetika" ? "fonetika" : "arab tili (A1–C2)"}: ${dn}/${all} mavzu · <a href="#" class="yn-alm" style="color:inherit">almashtirish</a></small></div>
           <div class="pbar"><i style="width:${Math.max(pa, 2)}%"></i></div></div>
-          ${(() => {  // Milliy sertifikat (CEFR, Multilevel) kabi: 4 ko'nikma × 0–75 ball, umumiy ball = o'rtacha, daraja shkaladan
+          ${YN === "fonetika" ? "" : (() => {  // Milliy sertifikat (CEFR, Multilevel) kabi: 4 ko'nikma × 0–75 ball, umumiy ball = o'rtacha, daraja shkaladan
             // ilovaning bo'limlari ko'nikmalarga taqsimlanadi; ko'nikma bali = butun dastur (A1–C1) bo'yicha o'zlashtirish × 75
             const ulush = (bs) => { let a = 0, n = 0; for (let k = 1; k <= 6; k++) bs.forEach(b => { const T = bolimMavzu(b, k) || []; n += T.length; a += T.filter((_, j) => store.get(`bolim${b}-${k}-${j}`, null)).length; }); return n ? a / n : 0; };
             const darsU = all ? dn / all : 0;
@@ -3060,14 +3113,16 @@ function levelsScreen(streak, total) {
           })()}`;
       })()}</div>
 <button class="main" id="dtest" style="margin:14px 0 4px">📝 Darajani tekshirish${(r => r ? ` · ${r.d}` : "")(store.get("dtest", null))}</button>
-    <div class="levels">${DARAJALAR.map((L, k) => `
+    <div class="levels">${DARAJALAR.map((L, k) => ((y => !y || (y === "fonetika") === (k === 0))(store.get("yonalish", ""))) ? `
       <button class="lv ${L.cls}" data-l="${k}">
         <span class="lv-code">${L.code}</span>
         <span class="lv-body"><span class="lv-ar ar">${L.ar}</span><b>${L.name}</b><small>${L.sub}</small>
           ${k > 1 ? (() => { const LL = LESSONS.slice(BOSQICHLAR[k + 1].from, BOSQICHLAR[k + 1].to), dd = LL.filter(l => store.get("lesson" + l.n, null)).length, pp = Math.round(dd * 100 / LL.length); return `<span class="pbar thin"><i style="width:${Math.max(pp, 2)}%"></i></span><small>${dd}/${LL.length} dars · ${pp}%</small>`; })() : k ? `<span class="pbar thin"><i style="width:${Math.max(p1, 2)}%"></i></span><small>${d1}/${A1L.length} dars · ${p1}%</small>` : `<span class="pbar thin"><i style="width:${Math.max(p, 2)}%"></i></span><small>${d}/${PRE.length} dars · ${p}%</small>`}</span>
-        <span class="arrow">${k >= 4 && !TEST ? "🔒" : "›"}</span></button>`).join("")}</div>
-    <p style="text-align:center;font:12px system-ui;color:#8a8a8a;margin:18px 0 110px">© ${new Date().getFullYear()} Habib Academy · Hobbi. Barcha huquqlar himoyalangan.<br>Materiallarni ruxsatsiz ko'chirish va tarqatish taqiqlanadi.</p>`;
+        <span class="arrow">${k >= 4 && !TEST ? "🔒" : "›"}</span></button>` : "").join("")}</div>
+    <p style="text-align:center;font:12px system-ui;color:#6b6b6b;margin:18px 0 110px">© ${new Date().getFullYear()} Habib Academy · Hobbi. Barcha huquqlar himoyalangan.<br>Materiallarni ruxsatsiz ko'chirish va tarqatish taqiqlanadi.</p>`;
   $.querySelector("#dtest").onclick = () => darajaTest();
+  $.querySelectorAll(".yn-tan").forEach(b => b.onclick = () => { store.set("yonalish", b.dataset.y); render(); });
+  const ya = $.querySelector(".yn-alm"); if (ya) ya.onclick = e => { e.preventDefault(); store.set("yonalish", store.get("yonalish", "") === "fonetika" ? "til" : "fonetika"); render(); };
   const nb = $.querySelector("#nomaBtn"); if (nb) nb.onclick = nomaOyna;
   setTimeout(seriyaTekshir, 900);
   jonliYukla();
