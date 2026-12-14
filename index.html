@@ -927,7 +927,7 @@ const store = {
   },
 };
 // --- server sinxroni (2026-12-14): Android ilova Telegram akkauntiga ulanadi, natijalar ikki joyda bir xil ---
-const SERVER = "";  // Railway manzili, masalan "https://hobbi-server.up.railway.app"
+const SERVER = "https://hobbi-server-production.up.railway.app";  // Railway manzili, masalan "https://hobbi-server.up.railway.app"
 const sinx = (() => {
   const vaqtlar = () => { try { return JSON.parse(localStorage.getItem("alif__t")) || {}; } catch { return {}; } };
   const ulangan = () => { try { return JSON.parse(localStorage.getItem("alif__ula")) || null; } catch { return null; } };
@@ -1007,7 +1007,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v277";
+const VERSION = "v278";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
