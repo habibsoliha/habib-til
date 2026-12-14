@@ -923,19 +923,67 @@ const store = {
     mem[k] = v;
     try { localStorage.setItem("alif_" + k, JSON.stringify(v)); } catch {}
     try { cloud && cloud.setItem("alif_" + k, JSON.stringify(v)); } catch {}
+    try { sinx.belgila(k); } catch {}
   },
 };
+// --- server sinxroni (2026-12-14): Android ilova Telegram akkauntiga ulanadi, natijalar ikki joyda bir xil ---
+const SERVER = "";  // Railway manzili, masalan "https://hobbi-server.up.railway.app"
+const sinx = (() => {
+  const vaqtlar = () => { try { return JSON.parse(localStorage.getItem("alif__t")) || {}; } catch { return {}; } };
+  const ulangan = () => { try { return JSON.parse(localStorage.getItem("alif__ula")) || null; } catch { return null; } };
+  const kim = () => tg && tg.initData ? { initData: tg.initData } : (ulangan() ? { id: ulangan().id, token: ulangan().token } : null);
+  let navbat = new Set(), tm = null;
+  const yubor = async (hammasi) => {
+    const k = kim(); if (!SERVER || !k) return null;
+    const vt = vaqtlar(), data = {}, keys = hammasi ? Object.keys(localStorage).filter(x => x.startsWith("alif_") && x[5] !== "_").map(x => x.slice(5)) : [...navbat];
+    navbat = new Set();
+    for (const key of keys) { const raw = localStorage.getItem("alif_" + key); if (raw == null) continue; try { data[key] = { v: JSON.parse(raw), t: vt[key] || (tg && tg.initData ? 1 : 0) }; } catch {} }
+    try { const r = await fetch(SERVER + "/holat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...k, data }) }); return r.ok ? r.json() : null; } catch { return null; }
+  };
+  return {
+    ulangan, kim,
+    belgila(key) { if (!SERVER || !kim()) return; const vt = vaqtlar(); vt[key] = Date.now(); try { localStorage.setItem("alif__t", JSON.stringify(vt)); } catch {} navbat.add(key); clearTimeout(tm); tm = setTimeout(() => yubor(false), 3000); },
+    async boshla() {  // ochilganda: hammasini yuborib, serverdagi yangirog'ini olamiz
+      const j = await yubor(true); if (!j || !j.data) return;
+      const vt = vaqtlar(); let o = 0;
+      for (const [key, x] of Object.entries(j.data)) if (x && x.t > (vt[key] || 0)) {
+        mem[key] = x.v; vt[key] = x.t; o++;
+        try { localStorage.setItem("alif_" + key, JSON.stringify(x.v)); cloud && cloud.setItem("alif_" + key, JSON.stringify(x.v)); } catch {}
+      }
+      try { localStorage.setItem("alif__t", JSON.stringify(vt)); } catch {}
+      if (o && typeof render === "function") { try { restorePos(); render(); } catch {} }
+    },
+    async ula(oyna) {  // Android: Telegram bot orqali kirish
+      if (!SERVER) return alert("Server hali sozlanmagan");
+      let n; try { n = await (await fetch(SERVER + "/ula/yangi")).json(); } catch { return alert("Internet aloqasini tekshiring"); }
+      window.open(n.link, "_blank");
+      if (oyna) oyna.textContent = "Telegram'da «Start» ni bosing, so'ng shu yerga qayting…";
+      for (let j = 0; j < 100; j++) {
+        await new Promise(s => setTimeout(s, 3000));
+        let h; try { h = await (await fetch(SERVER + "/ula/holat?nonce=" + n.nonce)).json(); } catch { continue; }
+        if (h.xato) break;
+        if (h.id) { localStorage.setItem("alif__ula", JSON.stringify(h)); localStorage.removeItem("alif__t"); await this.boshla(); location.reload(); return; }
+      }
+      if (oyna) oyna.textContent = "Ulanmadi — qayta urinib ko'ring";
+    },
+  };
+})();
 function loadCloud(cb) {
   let called = false;
   const done = () => { if (!called) { called = true; cb(); } };  // faqat bir marta
   if (!cloud) return done();
-  const keys = ["streak", "lastDay", "xp", "pos", "fullname", "meva", "multfilm", "ustoz", "ustozSarf", "pullik", "dtest", ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => "ustozLv" + k), ...LESSONS.map(l => "lesson" + l.n)].map(k => "alif_" + k);
-  const t = setTimeout(done, 2500);
+  // 2026-12-14: avval faqat ~20 kalit o'qilardi — bo'lim/insho natijalari faqat localStorage'da qolib,
+  // Telegram WebView xotirasini tozalaganda o'quvchi «boshidan boshlanardi». Endi bulutdagi HAMMA alif_ kalitlar o'qiladi.
+  const t = setTimeout(done, 6000);
+  const qoy = vals => { let o = 0; if (vals) for (const k in vals) if (vals[k]) { try { const v = JSON.parse(vals[k]); if (JSON.stringify(mem[k.slice(5)]) !== vals[k]) o++; mem[k.slice(5)] = v; try { localStorage.setItem(k, vals[k]); } catch {} } catch {} } return o; };
+  const oxiri = o => { clearTimeout(t); if (!called) return done(); if (o && typeof render === "function") { try { restorePos(); render(); } catch {} } };  // kech kelsa ham qo'llanadi
   try {
-    cloud.getItems(keys, (err, vals) => {
-      clearTimeout(t);
-      if (!err && vals) for (const k in vals) if (vals[k]) { try { mem[k.slice(5)] = JSON.parse(vals[k]); } catch {} }
-      done();
+    cloud.getKeys((err, all) => {
+      const keys = (!err && all ? all : []).filter(k => k.startsWith("alif_"));
+      if (!keys.length) return oxiri(0);
+      const bolak = []; for (let j = 0; j < keys.length; j += 50) bolak.push(keys.slice(j, j + 50));
+      let qoldi = bolak.length, o = 0;
+      bolak.forEach(b => cloud.getItems(b, (e, vals) => { if (!e) o += qoy(vals); if (--qoldi === 0) oxiri(o); }));
     });
   } catch { clearTimeout(t); done(); }
 }
@@ -959,11 +1007,11 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v276";
+const VERSION = "v277";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
-const tgId = () => String(((tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}).id || "");
+const tgId = () => String(((tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}).id || (sinx.ulangan() || {}).id || "");
 // kod 1 oylik: ID + oy (YYYY-MM) dan hisoblanadi; kiritilgan kundan 30 kun amal qiladi, keyin yangi kod kerak.
 // Joriy yoki o'tgan oy kodi qabul qilinadi (oy oxirida berilgan kod ertasi kuni ham ishlasin), bir kod ikki marta ishlamaydi.
 function kirishKodi(id, oy) { let h = 2166136261; for (const c of id + "|habib-til-2026|" + oy) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return String(100000 + h % 900000); }
@@ -982,12 +1030,13 @@ function tolovOyna() {
     ${store.get("pullik", null) ? `<p style="color:#c33;font-weight:700">Oylik obuna muddati tugadi. Davom etish uchun yangi oy kodini oling.</p>` : ""}
     <p>Birinchi ${BEPUL} ta dars bepul edi. Qolgan darslar, lug'at, tarkib va muhodasa to'lovdan keyin ochiladi. Har hafta ustoz bilan jonli dars ham bor.</p>
     <p>To'lov uchun administratorga yozing${ADMIN_TG ? `: <a href="https://t.me/${ADMIN_TG}" onclick="if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){Telegram.WebApp.openTelegramLink(this.href);return false}"><b>@${ADMIN_TG}</b></a>` : ""} va ID raqamingizni ayting:</p>
-    <p style="font-size:22px"><b>${tgId() || "—"}</b></p>
+    <p style="font-size:22px"><b>${tgId() || "—"}</b></p>${SERVER && !(tg && tg.initData) && !tgId() ? `<button class="main" id="tgUla" style="margin-bottom:8px">✈️ Telegram orqali kirish</button><p id="tgUlaH" style="font-size:13px;color:#555">ID raqam Telegram akkauntingizdan olinadi</p>` : ""}
     <input id="kodIn" inputmode="numeric" maxlength="6" placeholder="Kirish kodi" style="width:100%;font-size:20px;text-align:center;padding:10px;border-radius:12px;border:2px solid #ccc;box-sizing:border-box">
     <p id="kodXato" style="color:#c33;min-height:1em;margin:6px 0"></p>
     <button class="main" id="kodOk">Ochish</button><button class="o" id="kodYop" style="margin-top:8px;width:100%">Keyinroq</button></div>`;
   document.body.appendChild(o);
   o.querySelector("#kodYop").onclick = () => o.remove();
+  const tu = o.querySelector("#tgUla"); if (tu) tu.onclick = () => { tu.disabled = true; sinx.ula(o.querySelector("#tgUlaH")); };
   o.querySelector("#kodOk").onclick = () => {
     const v = o.querySelector("#kodIn").value.trim();
     const eski = store.get("pullik", null), xato = t => o.querySelector("#kodXato").textContent = t;
@@ -29938,7 +29987,7 @@ function ilmNur() {
 }
 if (store.get("multfilm", 0)) ilmNur();  // yangi kelgan odamga birinchi bo'lib multfilm chiqadi (kirish animatsiyasiz)
 addEventListener("resize", () => { const m = $.querySelector(".map"); if (m) tuman(m); });
-loadCloud(() => { restorePos(); render();
+loadCloud(() => { restorePos(); render(); sinx.boshla();
   if (!store.get("multfilm", 0)) setTimeout(multfilm, document.getElementById("ilmnur") ? 6700 : 300); });
 // burchakdagi xarita tugmasi (faqat xarita/menyu ekranlarida ko'rinadi)
 // Fon musiqasi: darajalar va bo'limlar ekranida takrorlanib chaladi, darsda va multfilmda o'chadi (🔊 tugmasi bilan o'chiriladi)
@@ -30233,7 +30282,7 @@ function profilScreen(oy) {
   const tab = store.get("profTab", 0), KR = (n, v) => `<div style="background:#f4f4f4;border-radius:16px;padding:12px 14px"><small style="color:#666;font:500 14px system-ui">${n}</small><div style="font:700 19px system-ui;color:#111;margin-top:4px">${v}</div></div>`;
   $.innerHTML = `<button class="back"><span>‹</span> Bosh sahifa</button>
     <div style="display:flex;gap:12px;align-items:center;margin:6px 0"><div style="width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#0f6b45);color:#fff;font:700 28px system-ui;display:flex;align-items:center;justify-content:center">${ism[0]}</div>
-      <div style="font-family:system-ui"><b style="font-size:20px">${ism}</b><br><small style="color:#777">ID: ${tgId() || "—"}${u.username ? " · @" + u.username : ""}</small></div><a href="https://t.me/AhmadovHabibulloh" target="_blank" style="margin-left:auto;align-self:flex-start;background:#0f6b45;color:#fff;border-radius:14px;padding:7px 10px;font:600 12px/1.25 system-ui;text-decoration:none;text-align:center;max-width:110px">🎓 Ustozlar davrasiga qo'shilish</a></div>
+      <div style="font-family:system-ui"><b style="font-size:20px">${ism}</b><br><small style="color:#777">ID: ${tgId() || "—"}${u.username ? " · @" + u.username : ""}</small>${SERVER && !(tg && tg.initData) && !tgId() ? `<br><button onclick="this.disabled=true;sinx.ula(this)" style="margin-top:6px;background:#229ED9;color:#fff;border:0;border-radius:12px;padding:7px 12px;font:600 13px system-ui">✈️ Telegram orqali kirish</button>` : ""}</div><a href="https://t.me/AhmadovHabibulloh" target="_blank" style="margin-left:auto;align-self:flex-start;background:#0f6b45;color:#fff;border-radius:14px;padding:7px 10px;font:600 12px/1.25 system-ui;text-decoration:none;text-align:center;max-width:110px">🎓 Ustozlar davrasiga qo'shilish</a></div>
     <p style="font:600 16px system-ui;margin:6px 0">${unvon}</p>
     <p style="font:14px system-ui;color:#666;margin:4px 0">🎓 O'quvchi &nbsp; · &nbsp; 📅 ${birinchi.slice(0, 4)}-yil qo'shilgan${pullikQoldi() > 0 ? ` &nbsp; · &nbsp; 💳 obuna: <b style="color:${pullikQoldi() <= 3 ? "#c33" : "#2e9b4f"}">${pullikQoldi()} kun qoldi</b>` : ""}</p>
     <div id="prKart" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">${KR("XP balansi", "⭐ " + store.get("xp", 0))}${KR("Umumiy o'qish", "⏱️ " + dk(jami))}${KR("O'tilgan darslar", "🏆 " + tugadi)}${KR(`Oxirgi 7 kun${foiz == null ? "" : ` <span style="color:${foiz >= 0 ? "#2e9b4f" : "#d33"}">${foiz >= 0 ? "↗" : "↘"} ${Math.abs(foiz)}%</span>`}`, "🗓️ " + dk(h7))}</div>
