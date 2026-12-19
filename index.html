@@ -72,8 +72,8 @@
   .h-prog b { font-size:22px; color:#f3dc8f; } .h-prog small { opacity:.7; }
   .lvprog { margin-top:10px; display:grid; gap:7px; }
   .tanal { margin-top:12px; padding:12px; border-radius:16px; background:rgba(0,0,0,.18); border:1px solid rgba(232,199,102,.35); }
-  .tn-bosh { display:flex; align-items:baseline; justify-content:space-between; }
-  .tn-bosh small { opacity:.85; font-size:13px; } .tn-bosh b { font-size:30px; color:#f3dc8f; letter-spacing:1px; }
+  .tn-bosh { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; } .tn-bosh b { white-space:nowrap; }
+  .tn-bosh small { opacity:.85; font-size:13px; } .tn-bosh b { font-size:clamp(20px,7vw,30px); color:#f3dc8f; letter-spacing:1px; }
   .tn-shkala { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin:8px 0 6px; }
   .tn-shkala span { position:relative; overflow:hidden; text-align:center; font:700 13px system-ui,sans-serif; padding:7px 0; border-radius:6px; background:rgba(255,255,255,.12); color:rgba(255,255,255,.78); } .tn-shkala span small { font-size:12px; }
   .tn-shkala span.ol { background:linear-gradient(160deg,#f3dc8f,#c9a227); color:#003a24; }
@@ -1040,7 +1040,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v285";
+const VERSION = "v288";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3084,7 +3084,10 @@ function profileBox(streak, total) {
 // yozuv hajmi (profilda A− / A+): butun ilova masshtabi, 85%–140%
 const SHRIFT = [.85, .92, 1, 1.1, 1.2, 1.3, 1.4];
 const shriftK = () => { const v = +store.get("shrift", 1); return SHRIFT.includes(v) ? v : 1; };
-const shriftQoy = () => { document.documentElement.style.zoom = shriftK() === 1 ? "" : String(shriftK()); };
+// 2026-12-19 (Galaxy S22): telefonda katta shrift yoqilsa Android WebView matnni o'zi kattalashtiradi (textZoom) va sahifa sig'may qoladi —
+// shu kattalashuvni o'lchab, ilova o'lchamini qaytaramiz; o'quvchi xohlasa profildagi «Yozuv hajmi» bilan o'zi kattalashtiradi
+const tizimShrift = (() => { try { const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;font-size:100px"; document.documentElement.appendChild(p); const r = parseFloat(getComputedStyle(p).fontSize) / 100; p.remove(); return r > 1.05 && r < 3 ? r : 1; } catch { return 1; } })();
+const shriftQoy = () => { const z = shriftK() / tizimShrift; document.documentElement.style.zoom = Math.abs(z - 1) < .01 ? "" : String(Math.round(z * 1000) / 1000); };
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".shr-btn"); if (!b) return;
   const j = Math.max(0, Math.min(SHRIFT.length - 1, SHRIFT.indexOf(shriftK()) + +b.dataset.d)); store.set("shrift", SHRIFT[j]); shriftQoy();
   const q = document.getElementById("shrQ"); if (q) q.textContent = Math.round(SHRIFT[j] * 100) + "%"; });
@@ -3484,7 +3487,7 @@ function dtUmumiy() {
   const box = { set innerHTML(h) { $.innerHTML = kartaHTML(h); window.scrollTo(0, 0); } };
   const bosh = () => {
     box.innerHTML = `<button class="back"><span>‹</span> Orqaga</button><h2>🌐 ${U.nom}</h2>
-      <p>${U.bolimlar.map(b => `${DT_ICON[b.id] || ""} ${b.nom}`).join(" · ")}</p>
+      <p>${U.bolimlar.map(b => `${DT_ICON[b.id] || ""} ${b.nom}${dtSoni(b)}`).join("<br>")}</p>
       <p>Bilmasangiz, taxmin qilmang — «Bilmayman» ni bosing. Tinglash matni 2 martagacha eshittiriladi.</p>
       <p><small>${B.izoh}</small></p><button class="main" id="go">Boshlash</button>`;
     $.querySelector(".back").onclick = () => darajaTest();
@@ -3508,17 +3511,27 @@ function dtUmumiy() {
       ${U.bolimlar.filter(b => b.hisobga === false).map(b => natija[b.id] ? `<div><span>${b.nom}</span><span class="pbar thin"><i style="width:${Math.max(2, natija[b.id][0] * 100 / natija[b.id][1])}%"></i></span><small>${natija[b.id][0]} / ${natija[b.id][1]}</small></div>` : "").join("")}</div>
       <small class="tn-iz">Yozish va gapirish ustozga yuborildi. Yakuniy daraja = 4 ko'nikma o'rtachasi, ustoz baholagandan keyin aytiladi.</small></div>
       <p>Tavsiya etilgan guruh: <b>${D.guruh}</b></p>
-      <button class="main" id="ok">Daraja testiga qaytish</button>`;
-    $.querySelector("#ok").onclick = () => darajaTest();
+      <button class="main" id="och">▶ ${D.daraja} darajasini ochish</button><button class="o" id="ok" style="width:100%;margin-top:8px">Daraja testiga qaytish</button>`;
+    $.querySelector("#ok").onclick = () => darajaTest(); $.querySelector("#och").onclick = () => dtOch(D.daraja); dtAvto(D.daraja);
   };
   bosh();
 }
+// 2026-12-19 rahbar: test natijasidagi darajani darhol ochib berish
+function dtOch(kod) {
+  const k = DARAJALAR.findIndex(L => L.code === kod); if (k < 0) return render();
+  store.set("dtOchiq", kod); level = k; stage = null; bolim = null; mode = "home"; if (k >= 1) { store.set("yonalish", "til"); tilPapka = true; } render();
+}
+// natija chiqqach 3 soniyada shu daraja o'zi ochiladi (rahbar 19.12); «Qaytish» bosilsa to'xtaydi
+function dtAvto(kod) { const b = [...document.querySelectorAll("#och,#dtOch")][0]; if (!b) return; let s = 3; const t0 = b.textContent;
+  const iv = setInterval(() => { if (!b.isConnected) return clearInterval(iv); s--; b.textContent = t0 + " (" + s + ")"; if (s <= 0) { clearInterval(iv); dtOch(kod); } }, 1000);
+  document.querySelectorAll("#ok,#dtOk").forEach(x => x.addEventListener("click", () => clearInterval(iv))); }
+const dtSoni = b => { try { const Q = dtQadam(b); return Q && Q.length ? ` · ${Q.length} ta savol` : ""; } catch { return ""; } };
 function dtDaraja(D) {
   const box = { set innerHTML(h) { $.innerHTML = kartaHTML(h); window.scrollTo(0, 0); } };
   const R = store.get("dtest2", {}), N = R[D.daraja] || {};
   box.innerHTML = `<button class="back"><span>‹</span> Orqaga</button><h2>${D.daraja} daraja testi</h2>
     <p><small>${D.mezon}</small></p><p><small>O'tish sharti: ${D.otish}</small></p>
-    ${D.bolimlar.map((b, k) => `<button class="o" data-k="${k}" style="width:100%;margin:6px 0;text-align:left">${DT_ICON[b.id] || ""} ${b.nom}${N[b.id] ? ` · <b>${N[b.id]}</b>` : ""}</button>`).join("")}`;
+    ${D.bolimlar.map((b, k) => `<button class="o" data-k="${k}" style="width:100%;margin:6px 0;text-align:left">${DT_ICON[b.id] || ""} ${b.nom}<small style="display:block;opacity:.75">${dtSoni(b).replace(" · ", "")}</small>${N[b.id] ? ` · <b>${N[b.id]}</b>` : ""}</button>`).join("")}`;
   $.querySelector(".back").onclick = () => darajaTest();
   $.querySelectorAll("[data-k]").forEach(x => x.onclick = () => {
     const b = D.bolimlar[+x.dataset.k];
@@ -3527,8 +3540,8 @@ function dtDaraja(D) {
       R2[D.daraja][b.id] = n ? `${t}/${n}` : "ustozda"; store.set("dtest2", R2);
       sendResult({ lesson: `DARAJA TESTI ${D.daraja} ${b.nom}`, score: n ? `${t}/${n}` : `(ustoz baholaydi${b.shkala ? `, ${b.shkala}` : ""}) ${dtYuborMatn(Y)}`, xp: "" });
       box.innerHTML = `<h2>${b.nom}</h2>${n ? `<div class="big">${t} / ${n}</div>` : `<p>Javobingiz ustozga yuborildi. Ustoz baholaydi.</p>`}
-        <p><small>O'tish sharti: ${D.otish}</small></p><button class="main" id="ok">Qaytish</button>`;
-      $.querySelector("#ok").onclick = () => dtDaraja(D);
+        <p><small>O'tish sharti: ${D.otish}</small></p><button class="main" id="och">▶ ${D.daraja} darajasini ochish</button><button class="o" id="ok" style="width:100%;margin-top:8px">Qaytish</button>`;
+      $.querySelector("#ok").onclick = () => dtDaraja(D); $.querySelector("#och").onclick = () => dtOch(D.daraja); dtAvto(D.daraja);
     });
   });
 }
@@ -3537,7 +3550,7 @@ function darajaTestEski() {
   const $0 = $, box = { set innerHTML(h) { $0.innerHTML = kartaHTML(h); window.scrollTo(0, 0); } };
   const bosh = () => {
     box.innerHTML = `<button class="back"><span>‹</span> Orqaga</button><h2>📝 Darajani tekshirish</h2>
-      <p>48 ta savol: lug'at, grammatika, o'qib tushunish va tinglab tushunish. Taxminan 40 daqiqa.</p>
+      <p>48 ta savol: lug'at — 10, grammatika — 20, o'qib tushunish — 10, tinglab tushunish — 8. Taxminan 40 daqiqa.</p>
       <p>Bilmasangiz, taxmin qilmang — «Bilmayman» ni bosing. Shunda natija aniqroq chiqadi.</p>
       <p><small>Yozish va gapirish ko'nikmalari ustoz bilan alohida tekshiriladi.</small></p>
       <button class="main" id="dtGo">Boshlash</button>`;
@@ -3569,8 +3582,8 @@ function darajaTestEski() {
       <div class="tn-kon">${[["Lug'at", l, 10], ["Grammatika", g, 20], ["O'qib tushunish", o, 10], ["Tinglab tushunish", t, 8]].map(([n, a, m]) => `<div><span>${n}</span><span class="pbar thin"><i style="width:${Math.max(2, a * 100 / m)}%"></i></span><small>${a} / ${m}</small></div>`).join("")}</div>
       <small class="tn-iz">Umumiy: ${u} / 75. To'liq daraja uchun yozish va gapirishni ustoz bilan topshiring.</small></div>
       <p>Tavsiya: <b>${d === "A1" ? "Fonetika va A1 dan boshlang" : d}</b> darajasidagi darslardan boshlang.</p>
-      <button class="main" id="dtOk">Darajalarga qaytish</button>`;
-    $.querySelector("#dtOk").onclick = () => render();
+      <button class="main" id="dtOch">▶ ${d} darajasini ochish</button><button class="o" id="dtOk" style="width:100%;margin-top:8px">Darajalarga qaytish</button>`;
+    $.querySelector("#dtOk").onclick = () => render(); $.querySelector("#dtOch").onclick = () => dtOch(d); dtAvto(d);
   };
   bosh();
 }
