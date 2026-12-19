@@ -45,7 +45,7 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
           # 2026-12-14: shadowing va so'zlashuv mashqi uchun mikrofon ruxsati
-          grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
       - name: Versiya va imzo
         working-directory: app/android
         env:
