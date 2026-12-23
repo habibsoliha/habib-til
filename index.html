@@ -1040,7 +1040,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v290";
+const VERSION = "v291";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -2780,6 +2780,7 @@ function confetti(n = 40) {
     .fl-1 .fl-tuman { animation:flTuman 3s ease-in forwards; }
     .fl-3 .fl-tuman { opacity:1; animation:flTuman 2.5s ease-out reverse forwards; }
     .fl-n { display:flex; gap:6px; justify-content:center; margin-bottom:12px; } .fl-n i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.35); } .fl-n i.on { background:#f5c542; }
+    .film { padding-bottom:calc(84px + env(safe-area-inset-bottom)); box-sizing:border-box; } .film .fl-s { height:min(560px, calc(100vh - 110px - env(safe-area-inset-bottom))); }  /* pastki panel yozuvni yopmasin */
     .film .fl-v { padding:0; background:#000 !important; } .fl-v video { width:100%; height:100%; object-fit:contain; }
     .utepa { display:flex; align-items:center; justify-content:center; gap:10px; margin:8px 0 4px; }
     /* o'yindagi qahramon kartasi (Instagram "Ustozlarimiz bilan tanishing" videosidagidek): ‹ › bosilganda siljib kiradi */
@@ -2797,7 +2798,7 @@ function confetti(n = 40) {
     .ut-m b { display:block; font-size:15px; } .ut-m small { opacity:.65; font-size:12px; }
     /* tanlash ekrani: strelkalar chetda, qahramon katta, nasihat va qulf yonida */
     .utepa { position:relative; display:block !important; margin:6px -6px 4px !important; }
-    .utepa > .ut-o { position:absolute; top:105px; z-index:3; } .utepa > .ut-l { left:0; } .utepa > .ut-r { right:0; }
+    .utepa > .ut-o { position:absolute; top:128px; z-index:3; } .utepa > .ut-l { left:0; } .utepa > .ut-r { right:0; }
     .utepa .ut-m { margin:0 auto; padding-top:4px; } .ut-m .usvg.usp { width:105px !important; height:210px !important; margin:0 auto !important; }
     .utepa .ut-gap { top:4px; bottom:auto !important; left:auto; right:calc(50% - 160px); transform:none; width:118px; font-size:11.5px; padding:5px 7px; }
     .utepa .ut-gap::after { left:-8px; top:18px; bottom:auto; margin:0; border:7px solid transparent; border-right-color:#e0b040; border-left:0; }
@@ -2849,7 +2850,7 @@ function confetti(n = 40) {
     @keyframes uQadam { 50% { transform:translateY(-4px); } }
     @keyframes uNafas { 50% { transform:translateY(-3px) scale(1.02); } }
     .fl-ovoz { position:absolute; top:16px; left:50%; transform:translateX(-50%); border:0; border-radius:20px; padding:8px 16px; background:rgba(0,0,0,.6); color:#ffe7a8; font-size:14px; }
-    .fl-skip { position:absolute; top:12px; right:12px; background:none; border:0; color:inherit; opacity:.6; font-size:13px; }
+    .fl-skip { position:absolute; top:4px; right:4px; min-height:44px; padding:0 12px; background:none; border:0; color:inherit; opacity:.85; font-size:14px; }
     @keyframes flKir { from { opacity:0; transform:translateY(24px) scale(.8); } }
     @keyframes flSuz { to { transform:translateY(-10px) rotate(2deg); } }
     @keyframes flTuman { from { opacity:0; transform:translateX(-30%); } to { opacity:1; transform:none; } }
@@ -29169,9 +29170,22 @@ function hxStrelkaEski(c, sh = 0) {
 // keyin har harf o'z darsidan bitta oldingi varaqda (5 ل, 6 ج, … 8 س, 9 ش, … 26 ض); 27-varaq 26-ning takrori
 const HX_VARAQ = { ...Object.fromEntries(PROGRAMMA.map(([n, c]) => [c, n - 1])), "ا": 1, "ب": 1, "ت": 2, "ن": 3, "ي": 4, "م": 4 };
 // varaqni yuklab olish: Telegram ichida — Telegram.WebApp.downloadFile (Bot API 8.0), bo'lmasa oddiy havola
-function varaqYukla(n) {
+// do'kon ilovalarida (iPhone/Android, Capacitor) <a download> ishlamaydi — fayl keshga yozilib, tizimning «Ulashish/Saqlash» oynasi ochiladi. true — shu yo'l ishladi
+async function ilovadaSaqla(url, nom) {
+  const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins;
+  if (!P || !P.Filesystem || !P.Share) return false;
+  let w;
+  try {
+    if (!/^data:/.test(url)) { const b = await (await fetch(url)).blob(); url = await new Promise((ok, xato) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = xato; f.readAsDataURL(b); }); }
+    w = await P.Filesystem.writeFile({ path: nom, data: url.split(",")[1], directory: "CACHE" });
+  } catch (e) { return false; }
+  try { await P.Share.share({ title: "Hobbi", files: [w.uri], dialogTitle: "Rasmni saqlash" }); } catch (e) {}  // foydalanuvchi oynani yopsa ham xato emas
+  return true;
+}
+async function varaqYukla(n) {
   const url = new URL(`husnixat/${n}.jpg`, location.href).href, nom = `Habib-husnixat-${n}-varaq.jpg`;
   try { if (tg && tg.downloadFile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) return tg.downloadFile({ url, file_name: nom }); } catch (e) {}
+  if (await ilovadaSaqla(url, nom)) return;
   const a = document.createElement("a"); a.href = url; a.download = nom; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove();
 }
 function hxHarf(k) {
@@ -29846,6 +29860,8 @@ function sertifikat(bi, qayta, faqatRasm) {
     <a class="main" download="habib-til-${yorliq ? "yorliq" : "sertifikat"}.png" href="${src}" style="text-align:center;text-decoration:none;max-width:360px;width:100%">⬇️ Yuklab olish</a>
     <button class="o" style="max-width:360px;width:100%">Yopish</button>`;
   o.querySelector("button").onclick = () => o.remove(); document.body.appendChild(o);
+  const yk = o.querySelector("a[download]");
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) yk.onclick = e => { e.preventDefault(); ilovadaSaqla(src, yk.download); };
   if (qayta) return; store.set("sert" + bi, Date.now()); sendResult({ lesson: (yorliq ? "FAXRIY YORLIQ: " : "SERTIFIKAT: ") + nom, score: "", xp: "" });
 }
 function finish() {
@@ -30117,7 +30133,7 @@ function dunyoXarita() {
     <p class="dn-iz">${j ? `Hozir: ${j.f} <b>${j.n}</b> — ${Math.round(j.foiz * 100)}%. Tugatsangiz, keyingi davlat ochiladi.` : "Butun arab olami bo'ylab sayohat tugadi! 🎉"}</p>
     <div class="dn-map" style="background:none"><img class="dn-img" src="img/arab-xarita3.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${H.map(d => `${d.x},${d.y}`).join(" ")}" /></svg>
       ${H.map((d, i) => `<span class="dn-d ${d.holat}" style="left:${d.x}%;top:${d.y}%"><i>${d.holat === "yopiq" ? "🔒" : d.f}</i><small>${i + 1}. ${d.n}</small></span>`).join("")}
-      <button id="dn-katta" title="Katta ekranda ochish" style="position:absolute;top:6px;right:6px;z-index:3;width:34px;height:34px;border-radius:10px;border:2px solid #c9a24a;background:rgba(255,251,240,.92);font-size:18px;line-height:1;padding:0">⛶</button></div>
+      <button id="dn-katta" title="Katta ekranda ochish" style="position:absolute;top:6px;right:6px;z-index:3;width:44px;height:44px;border-radius:10px;border:2px solid #c9a24a;background:rgba(255,251,240,.92);font-size:18px;line-height:1;padding:0">⛶</button></div>
     <div class="dn-uz"><b>🇺🇿 Nahv yo'li — O'zbekiston:</b> ${uz.map(([s, a, n]) => `<span>${s} ${a}/${n}</span>`).join(" · ")}</div>
     <ol class="dn-list">${H.map(d => `<li class="${d.holat}">${d.f} ${d.n} <small>${DARAJALAR[d.lv].code} · ${YONALISH[d.b]}</small>${d.holat === "joriy" ? ` <em>${Math.round(d.foiz * 100)}%</em>` : d.holat === "tugadi" ? " ✓" : ""}</li>`).join("")}</ol>
     <button class="o" id="dn-film">▶ Multfilmni qayta ko'rish</button><div style="height:calc(96px + env(safe-area-inset-bottom))"></div></div>`;
@@ -30317,13 +30333,14 @@ const KIR_2 = { "o'": "ў", "g'": "ғ", "oʻ": "ў", "gʻ": "ғ", "sh": "ш", "c
 const KIR_1 = { a:"а",b:"б",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",c:"ц","'":"ъ","ʼ":"ъ","’":"ъ" };
 function kirillga(s) {
   if (!/[A-Za-z]/.test(s)) return s;
-  return s.replace(/\b(XP|ID|A1|A2|B1|B2|C1|C2|PDF|TV|Hobbi|HOBBI|CEFR|Multilevel|Pre|Habib Academy|Miftah|YouTube|Telegram|Google|https?:\/\/\S+)\b|[A-Za-z][A-Za-z'ʻʼ’]*/g, (w, keep) => {
+  return s.replace(/\b(XP|ID|A1|A2|B1|B2|C1|C2|PDF|TV|Hobbi|HOBBI|CEFR|Multilevel|Pre|Habib Academy|Miftah|YouTube|Telegram|Google|https?:\/\/\S+)\b|[A-Za-z][A-Za-z'ʻʼ’‘]*/g, (w, keep) => {
     if (keep) return w;
+    w = w.replace(/([oOgG])[ʻʼ’‘]/g, "$1'");  // o‘ / o’ / oʼ — hammasi bitta harf
     let r = "", i = 0;
     while (i < w.length) {
       const two = w.slice(i, i + 2), lo2 = two.toLowerCase(), c = w[i], lo = c.toLowerCase();
       const big = c !== lo;
-      if (KIR_2[lo2] && !(lo2 === "ye" && i > 0)) { let k = KIR_2[lo2]; if (big) k = k[0].toUpperCase() + k.slice(1); r += k; i += 2; continue; }
+      if (KIR_2[lo2] && !(lo2 === "ye" && i > 0) && !(lo2 === "yo" && w[i + 2] === "'")) { let k = KIR_2[lo2]; if (big) k = k[0].toUpperCase() + k.slice(1); r += k; i += 2; continue; }
       if (lo === "e" && i === 0) { r += big ? "Э" : "э"; i++; continue; }
       const k = KIR_1[lo]; r += k ? (big ? k.toUpperCase() : k) : c; i++;
     }
