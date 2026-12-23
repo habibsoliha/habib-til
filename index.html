@@ -1040,7 +1040,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v289";
+const VERSION = "v290";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -1052,10 +1052,15 @@ const oyKod = (n = 0) => { const d = new Date(); const t = new Date(d.getFullYea
 const OY_MS = 30 * 864e5;
 const SINOV_KOD = "731904";  // do'kon tekshiruvchilari (Google Play) uchun, muddatsiz, Telegram ID shart emas
 (() => { if (store.get("pullik", null) === true) store.set("pullik", { gacha: Date.now() + OY_MS, kod: "eski" }); })();  // eski (muddatsiz) to'lovchilarga 30 kun beriladi
-const pullikOchiq = () => { if (TEST || Date.now() < Date.parse("2027-01-07")) return true; /* 2026-11-06: 1 oy hammaga ochiq; 2026-12-07: yana 1 oy */ const p = store.get("pullik", null); return !!(p && p.gacha > Date.now()); };
+// App Store ilovasi (Capacitor iOS): Apple 3.1.1 darsni kod bilan ochishni taqiqlaydi — 2026-12-23 rahbar: iPhone ilovasida hamma darslar bepul, kod/to'lov oynasi chiqmaydi
+const IOS_ILOVA = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios");
+const pullikOchiq = () => IOS_ILOVA || jonliOchiq();
+// jonli dars (ustoz bilan) — iPhone ilovasida ham faqat haqiqiy obunachiga; boshqa joyda pullikOchiq bilan bir xil
+const jonliOchiq = () => { if (TEST || Date.now() < Date.parse("2027-01-07")) return true; /* 2026-11-06: 1 oy hammaga ochiq; 2026-12-07: yana 1 oy */ const p = store.get("pullik", null); return !!(p && p.gacha > Date.now()); };
 const pullikQoldi = () => { const p = store.get("pullik", null); return p && p.gacha ? Math.ceil((p.gacha - Date.now()) / 864e5) : 0; };
 const OCHIQ_DARAJA = [2, 3];  // A2 va B1 — tekshiruv uchun hozircha hammaga to'lovsiz ochiq
 function tolovOyna() {
+  if (IOS_ILOVA) return;
   const o = document.createElement("div"); o.className = "ustozOyna";
   o.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
   o.innerHTML = `<div style="background:#fff;color:#222;border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center">
@@ -3211,7 +3216,7 @@ const DT_BOLIM = { l: "Lug'at", g: "Grammatika", o: "O'qib tushunish", t: "Tingl
 const JONLI_SHEET = "1lcy1lGNSD6juWvW5Y7WZ9dg8mP8afMBFp6_47ElHKEA";
 let JONLI = null;  // [{guruh, sana, soat, ustoz, url}]
 function jonliYukla() {
-  if (JONLI || !pullikOchiq()) return;
+  if (JONLI || !jonliOchiq()) return;
   JONLI = [];
   fetch(`https://docs.google.com/spreadsheets/d/${JONLI_SHEET}/gviz/tq?tqx=out:csv&t=${Date.now()}`).then(r => r.text()).then(t => {
     const qator = s => (s.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).slice(0, -1).map(x => x.replace(/,$/, "").replace(/^"|"$/g, "").replace(/""/g, '"').trim());
@@ -3220,7 +3225,7 @@ function jonliYukla() {
   }).catch(() => {});
 }
 const jonliTugma = () => {
-  if (!pullikOchiq() || !JONLI || !JONLI.length) return "";
+  if (!jonliOchiq() || !JONLI || !JONLI.length) return "";
   const r = JONLI[0], d = r.sana ? new Date(r.sana + "T00:00") : null;
   const kun = d && !isNaN(d) ? `${["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"][d.getDay()]}, ${d.getDate()}-${["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"][d.getMonth()]}` : r.sana;
   return `<button class="main" id="jonli" style="margin:8px 0">📹 Jonli dars${kun || r.soat ? ` · ${kun} ${r.soat}` : ""}</button>`;
@@ -30379,7 +30384,7 @@ setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
     <button data-p="jonli" style="display:none">${ic("jonli")}Jonli</button>
     <button data-p="profil">${ic("profil")}Profil</button><button data-p="daftar">${ic("daftar")}Daftar</button><button data-p="orqa">${ic("orqa")}Orqaga</button>`;
   // jonli dars tugmasi faqat to'lov qilgan (jonli darsi bor) o'quvchiga ko'rinadi
-  const jb = p.querySelector('[data-p="jonli"]'), jKor = () => { const ok = pullikOchiq(); jb.style.display = ok ? "" : "none"; if (ok) jonliYukla(); };
+  const jb = p.querySelector('[data-p="jonli"]'), jKor = () => { const ok = jonliOchiq(); jb.style.display = ok ? "" : "none"; if (ok) jonliYukla(); };
   jKor(); setInterval(jKor, 3000);
   const ov = () => { document.getElementById("ppOvoz").innerHTML = ic(store.get("fonmusiqa", 1) ? "ovoz" : "jim"); };
   setInterval(() => { p.querySelector('[data-p="profil"]').classList.toggle("on", mode === "profil"); p.querySelector('[data-p="daftar"]').classList.toggle("on", mode === "daftar"); }, 400);
@@ -30389,7 +30394,7 @@ setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
     if (k === "profil") { document.querySelectorAll(".ustozOyna,#fonMenyu").forEach(o => o.remove()); return profilScreen(); }
     if (k === "daftar") { document.querySelectorAll(".ustozOyna,#fonMenyu").forEach(o => o.remove()); return maqsadDaftar(); }
     if (k === "jonli") {
-      if (!pullikOchiq()) return tolovOyna();
+      if (!jonliOchiq()) return tolovOyna();
       const r = JONLI && JONLI[0];
       if (!r) { const f = document.createElement("div"); f.className = "fb ok"; f.textContent = JONLI ? "Yaqin jonli dars hali belgilanmagan — ustoz jadvalga yozgach shu yerda chiqadi" : "Jadval yuklanmoqda…";
         f.style.cssText = "position:fixed;left:16px;right:16px;bottom:100px;z-index:41;text-align:center"; document.body.appendChild(f); setTimeout(() => f.remove(), 2600); return; }
@@ -30504,7 +30509,7 @@ function profilScreen(oy) {
     <div style="display:flex;gap:12px;align-items:center;margin:6px 0"><div style="width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#0f6b45);color:#fff;font:700 28px system-ui;display:flex;align-items:center;justify-content:center">${ism[0]}</div>
       <div style="font-family:system-ui"><b style="font-size:20px">${ism}</b><br><small style="color:#777">ID: ${tgId() || "—"}${u.username ? " · @" + u.username : ""}</small>${SERVER && !(tg && tg.initData) && !tgId() ? `<br><button onclick="this.disabled=true;sinx.ula(this)" style="margin-top:6px;background:#229ED9;color:#fff;border:0;border-radius:12px;padding:7px 12px;font:600 13px system-ui">✈️ Telegram orqali kirish</button>` : ""}</div><a href="https://t.me/AhmadovHabibulloh" target="_blank" style="margin-left:auto;align-self:flex-start;background:#0f6b45;color:#fff;border-radius:14px;padding:7px 10px;font:600 12px/1.25 system-ui;text-decoration:none;text-align:center;max-width:110px">🎓 Ustozlar davrasiga qo'shilish</a></div>
     <p style="font:600 16px system-ui;margin:6px 0">${unvon}</p>
-    <p style="font:14px system-ui;color:#666;margin:4px 0">🎓 O'quvchi &nbsp; · &nbsp; 📅 ${birinchi.slice(0, 4)}-yil qo'shilgan${pullikQoldi() > 0 ? ` &nbsp; · &nbsp; 💳 obuna: <b style="color:${pullikQoldi() <= 3 ? "#c33" : "#2e9b4f"}">${pullikQoldi()} kun qoldi</b>` : ""}</p>
+    <p style="font:14px system-ui;color:#666;margin:4px 0">🎓 O'quvchi &nbsp; · &nbsp; 📅 ${birinchi.slice(0, 4)}-yil qo'shilgan${!IOS_ILOVA && pullikQoldi() > 0 ? ` &nbsp; · &nbsp; 💳 obuna: <b style="color:${pullikQoldi() <= 3 ? "#c33" : "#2e9b4f"}">${pullikQoldi()} kun qoldi</b>` : ""}</p>
     <div id="shrift" style="display:flex;align-items:center;gap:10px;margin:10px 0;font:600 15px system-ui"><span>🔠 Yozuv hajmi</span><span style="flex:1"></span><button class="o shr-btn" data-d="-1" style="width:44px;height:40px;padding:0;margin:0;font-size:15px">A−</button><b id="shrQ" style="min-width:48px;text-align:center">${Math.round(shriftK() * 100)}%</b><button class="o shr-btn" data-d="1" style="width:44px;height:40px;padding:0;margin:0;font-size:20px">A+</button></div>
     <div id="prKart" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">${KR("XP balansi", "⭐ " + store.get("xp", 0))}${KR("Umumiy o'qish", "⏱️ " + dk(jami))}${KR("O'tilgan darslar", "🏆 " + tugadi)}${KR(`Oxirgi 7 kun${foiz == null ? "" : ` <span style="color:${foiz >= 0 ? "#2e9b4f" : "#d33"}">${foiz >= 0 ? "↗" : "↘"} ${Math.abs(foiz)}%</span>`}`, "🗓️ " + dk(h7))}</div>
     ${seriyaKarta()}
