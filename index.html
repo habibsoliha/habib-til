@@ -1040,7 +1040,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v288";
+const VERSION = "v289";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -2762,7 +2762,7 @@ function confetti(n = 40) {
     .dn-d.joriy i { width:34px; height:34px; font-size:20px; box-shadow:0 0 0 3px #f5c542, 0 0 16px #ffd54a; animation:pish 1.4s infinite; }
     .dn-d.joriy small, .dn-d.uzb small { display:block; font-weight:700; }
     .dn-uz { margin:10px 0 4px; font-size:13px; } .dn-uz span { white-space:nowrap; }
-    .dn-list { columns:2; font-size:13px; margin:8px 0; padding-left:22px; }
+    .dn-list { columns:2; column-gap:30px; font-size:13px; margin:8px 0; padding-left:22px; } .dn-list li { break-inside:avoid; }
     .dn-list .yopiq { opacity:.45; } .dn-list .joriy { font-weight:700; color:#7a4fb0; } .dn-list em { color:#c97b0a; font-style:normal; }
     .film .fl-s { position:relative; width:min(420px,94vw); height:min(560px,88vh); border-radius:22px; overflow:hidden; color:#fff8e1; text-align:center;
       display:flex; flex-direction:column; justify-content:flex-end; padding:22px; box-sizing:border-box; background:linear-gradient(#0f2340,#1d3b2a); }
@@ -30117,6 +30117,7 @@ function dunyoXarita() {
     <ol class="dn-list">${H.map(d => `<li class="${d.holat}">${d.f} ${d.n} <small>${DARAJALAR[d.lv].code} · ${YONALISH[d.b]}</small>${d.holat === "joriy" ? ` <em>${Math.round(d.foiz * 100)}%</em>` : d.holat === "tugadi" ? " ✓" : ""}</li>`).join("")}</ol>
     <button class="o" id="dn-film">▶ Multfilmni qayta ko'rish</button><div style="height:calc(96px + env(safe-area-inset-bottom))"></div></div>`;
   document.body.appendChild(o);
+  yozuvTugma();
   o.querySelector("#dn-x").onclick = () => o.remove();
   o.onclick = e => { if (e.target === o) o.remove(); };
   o.querySelector("#dn-film").onclick = () => { o.remove(); multfilm(); };
@@ -30345,7 +30346,7 @@ function yozuvTugma() {
     b.onclick = () => { store.set("yozuv", yozuvKir() ? "lotin" : "kiril"); location.reload(); };
     document.body.appendChild(b); }
   b.textContent = yozuvKir() ? "Ўзб | Lotin" : "O'zb | Кирилл";
-  b.style.display = (mode === "home" || mode === "profil" || mode === "daftar") ? "" : "none";
+  b.style.display = (mode === "home" || mode === "profil" || mode === "daftar") && !document.querySelector(".dunyo, .film") ? "" : "none";  // xarita/multfilm ustida sarlavhani yopmasin
 }
 setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
 // 🔊 tugmasi — menyu: ovozni tanlash (qushlar, suv, yomg'ir, shamol, navbat bilan) yoki ovozsiz
