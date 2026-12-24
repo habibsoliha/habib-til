@@ -44,10 +44,15 @@ jobs:
           EOF
           npx cap add ios
           mkdir -p assets
-          command -v magick >/dev/null || brew install --quiet imagemagick
-          # App Store ikonkasida shaffoflik bo'lmasligi kerak
-          magick www/img/hobbi.png -resize 1024x1024 -background '#0f6b48' -gravity center -extent 1024x1024 -alpha remove -alpha off assets/icon-only.png
-          magick -size 2732x2732 xc:'#0f6b48' \( www/img/hobbi.png -resize 900x900 \) -gravity center -composite assets/splash.png
+          # App Store ikonkasida shaffoflik bo'lmasligi kerak. sharp — @capacitor/assets bilan keladi (ImageMagick Intel Mac'da noldan yig'iladi).
+          node -e '
+          const sharp = require("sharp"), bg = "#0f6b48", src = "www/img/hobbi.png";
+          (async () => {
+            await sharp(src).resize(1024, 1024, { fit: "contain", background: bg }).flatten({ background: bg }).removeAlpha().png().toFile("assets/icon-only.png");
+            const logo = await sharp(src).resize(900, 900, { fit: "inside" }).png().toBuffer();
+            await sharp({ create: { width: 2732, height: 2732, channels: 3, background: bg } }).composite([{ input: logo, gravity: "centre" }]).png().toFile("assets/splash.png");
+          })().catch(e => { console.error(e); process.exit(1); });
+          '
           cp assets/splash.png assets/splash-dark.png
           npx capacitor-assets generate --ios
           npx cap sync ios
