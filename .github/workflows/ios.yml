@@ -85,16 +85,24 @@ jobs:
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           APP=build/Build/Products/Release-iphonesimulator/App.app
           du -sh "$APP"
+          # sinov nusxasida ilova jurnalini yoqish (faqat simulyator)
+          python3 - "$APP/capacitor.config.json" <<'PY'
+          import json,sys
+          p=sys.argv[1]; d=json.load(open(p)); d["loggingBehavior"]="production"; json.dump(d,open(p,"w"))
+          PY
           xcrun simctl install "$ID" "$APP"
           mkdir -p natija
-          xcrun simctl launch "$ID" uz.habibacademy.hobbi
-          sleep 15; xcrun simctl io "$ID" screenshot natija/1-ochilish.png
-          sleep 20; xcrun simctl io "$ID" screenshot natija/2-keyin.png
+          xcrun simctl launch --console-pty "$ID" uz.habibacademy.hobbi > natija/jurnal.txt 2>&1 &
+          # Intel Mac'da simulyator sekin: 5 daqiqagacha har 30 soniyada rasm
+          for n in 01 02 03 04 05 06 07 08 09 10; do
+            sleep 30; date +"$n %T"; xcrun simctl io "$ID" screenshot "natija/$n.png"
+          done
+          uptime
           # ilova yopilib qolmaganini tekshirish
           xcrun simctl spawn "$ID" launchctl list | grep uz.habibacademy.hobbi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hobbi-ios-skrinshot-${{ inputs.versionName }}
-          path: app/ios/App/natija/*.png
+          path: app/ios/App/natija/*
           retention-days: 14
