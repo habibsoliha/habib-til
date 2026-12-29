@@ -173,6 +173,12 @@
 .qol-ustoz .usvg{position:absolute;inset:0;display:block;width:100%;height:100%}.qol-ustoz .usvg i{position:absolute;inset:0}
 .slogo.hobbi{height:44px;width:44px;border-radius:12px}.noma-btn{all:unset;cursor:pointer;font-size:22px;position:relative;padding:4px}.noma-btn i{position:absolute;top:2px;right:0;width:9px;height:9px;border-radius:50%;background:#ff5a4f}
 .ser-karta{margin:10px 0;background:#fffaf0;border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 #d9c99a;color:#1d3a2c;font-family:system-ui,sans-serif}
+.kv-n{margin-left:auto;font:800 20px system-ui;color:#0f6b45}.kv-q{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:8px;padding:7px 12px;border-radius:14px;background:#fff;border:1.5px solid #e6dcbf;cursor:pointer;font-family:system-ui,sans-serif}.kv-q:disabled{cursor:default}.kv-q:focus-visible,.kv-es:focus-visible,.es-s button:focus-visible{outline:3px solid #c9a227;outline-offset:2px}.kv-ik{width:32px;height:32px;flex:none;border-radius:50%;background:#f3ead0;display:grid;place-items:center;font-size:16px}.kv-m{flex:1;min-width:0}.kv-m b{display:block;font-size:15.5px}.kv-m small{color:#66665a;font-size:13px}.kv-q i{font:700 22px system-ui;color:#8a6d12}.kv-q.ok{background:#e9f6e6;border-color:#a9d59f}.kv-q.ok .kv-ik{background:#0f6b45;color:#fff;font-weight:800}.kv-es{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;line-height:44px;margin-top:6px;text-align:center;cursor:pointer;font:600 14.5px/44px system-ui;color:#0f6b45}
+.kv-yop{background:linear-gradient(#fff3cf,#fff 60%)!important}.kv-yop .kv-keyin{width:calc(100% - 40px);margin:10px 20px 0}
+.es-p{font:15px/1.45 system-ui;margin:6px 0}.es-s{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.es-s button{all:unset;box-sizing:border-box;min-height:46px;line-height:43px;text-align:center;border:1.5px solid #d9c99a;border-radius:12px;cursor:pointer;font:600 15px/43px system-ui}.es-s button[aria-pressed=true]{background:#0f6b45!important;border-color:#0f6b45!important;color:#fff!important}
+.mini-s{display:grid;place-items:center;min-height:130px;margin:8px 0 14px;padding:16px;border-radius:20px;background:linear-gradient(160deg,#0f6b45,#003a24);color:#fff;text-align:center;font-size:26px}.mini-s .ar{font-size:46px;line-height:1.6;direction:rtl;color:#f3dc8f}.mini-v{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.mini-v .o{min-height:60px;margin:0;font-size:17px;overflow-wrap:anywhere}.mini-v .o.ar{font-size:25px;direction:rtl}
+html.tun .kv-q,html.tun .es-s button{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun .kv-q.ok{background:#12351f;border-color:#2f6b42}html.tun .kv-m small{color:#b9c2b8}html.tun .kv-ik{background:#24352c}html.tun .kv-n,html.tun .kv-es{color:#e8c766!important}html.tun .kv-yop{background:linear-gradient(#2a2a18,#16241d 60%)!important}
+html.tun .kv-yop h2,html.tun .kv-yop p,html.tun .pcard h2,html.tun .es-p{color:#ece8dc!important}html.tun .kv{box-shadow:0 4px 0 #3a3a22}
 .ser-bosh{display:flex;align-items:center;gap:8px}.ser-bosh b{font-size:17px}.ser-bosh small{display:block;color:#7a7a6a;font-size:12.5px}
 .ser-olov{margin-left:auto;font:800 22px system-ui;color:#f08a24;white-space:nowrap}.muzli .ser-olov{color:#2fa8dc}
 .ser-hafta{display:flex;justify-content:space-between;margin-top:10px;position:relative}
@@ -954,6 +960,7 @@ const store = {
     try { localStorage.setItem("alif_" + k, JSON.stringify(v)); } catch {}
     try { cloud && cloud.setItem("alif_" + k, JSON.stringify(v)); } catch {}
     try { sinx.belgila(k); } catch {}
+    if (v && /^(lesson\d|bolim\d-)/.test(k)) try { kunVBelgi("dars"); } catch {}  // kunlik vazifa: dars yoki mavzu tugadi
   },
 };
 // --- server sinxroni (2026-12-14): Android ilova Telegram akkauntiga ulanadi, natijalar ikki joyda bir xil ---
@@ -1040,7 +1047,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v291";
+const VERSION = "v293";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3022,7 +3029,7 @@ document.addEventListener("click", e => {
   m.querySelector("#fnok").onclick = () => { const v = inp.value.trim(); if (v.split(/\s+/).length < 2) { inp.style.borderColor = "#c0392b"; inp.placeholder = "Ism va familiyani yozing"; return; } store.set("fullname", v); m.remove(); render(); };
 });
 // --- Kunlik seriya (nihol) va muzlatish: dars tugatilgan yoki ≥5 daqiqa o'qilgan kun — faol. 3 kungacha o'tkazilsa seriya muzlaydi, dars qilinsa eriydi; undan ko'p — yangidan
-const SER_MUZ = 3, kunISO = n => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const SER_MUZ = 3, kunISO = n => sanaISO(Date.now() - n * 864e5), sanaISO = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const faolKun = d => { const K = store.get("darsKun", {}), V = store.get("vaqt", {}); return !!K[d] || (V[d] || 0) >= 300; };
 function seriya() {
   let n = 0, bosh = 0, oxirgi = null;  // oxirgi — oxirgi faol kunga necha kun bo'lgan
@@ -3069,6 +3076,90 @@ function nomaOyna() {
   let kun = ""; o.innerHTML = `<div class="noma-ich"><div class="noma-sar"><button class="o" id="nomaX">‹</button><b>🔔 Noma</b></div>${L.length ? L.map(x => { const d = new Date(x.t), ds = d.toLocaleDateString("ru-RU"), s = ds !== kun ? (kun = ds, `<div class="noma-sana">${ds}</div>`) : "";
     return s + `<div class="noma-x"><span class="noma-ik">${x.ik}</span><div><b>${x.b}</b><p>${x.m}</p></div><small>${d.toTimeString().slice(0, 5)}</small></div>`; }).join("") : `<p style="text-align:center;color:#888;margin-top:40px">Hozircha xabar yo'q</p>`}</div>`;
   document.body.appendChild(o); o.querySelector("#nomaX").onclick = () => { o.remove(); render(); };
+}
+// --- Kunlik 3 vazifa (2026-12-29, rahbar: GoPrep'dagidek faollik): 2 daqiqalik mashq, 1 ta dars/mavzu, 5 daqiqa o'qish. Hammasi bajarilsa — «Kun yopildi» (+15 XP)
+const kunV = () => { const K = store.get("kunV", null); return K && K.d === kunISO(0) ? K : { d: kunISO(0) }; };
+const kunVBelgi = n => { const K = kunV(); if (K[n]) return; K[n] = 1; store.set("kunV", K); };
+const kunVHolat = () => { const K = kunV(), daq = Math.min(5, Math.floor((store.get("vaqt", {})[kunISO(0)] || 0) / 60)); return { mini: !!K.mini, dars: !!K.dars, daq, yop: !!K.yop, n: (K.mini ? 1 : 0) + (K.dars ? 1 : 0) + (daq >= 5 ? 1 : 0) }; };
+function kunKarta() {
+  const H = kunVHolat(), E = store.get("eslat", null), q = (id, ok, ik, b, m) => `<button class="kv-q${ok ? " ok" : ""}" ${id ? `id="${id}"` : "disabled"}><span class="kv-ik">${ok ? "✓" : ik}</span><span class="kv-m"><b>${b}</b><small>${m}</small></span>${id && !ok ? "<i>›</i>" : ""}</button>`;
+  return `<div class="ser-karta kv"><div class="ser-bosh"><div><b>${H.n === 3 ? "Kun yopildi! 🎉" : "Bugungi 3 vazifa"}</b><small>${H.n === 3 ? "Ertaga yangi vazifalar kutadi" : "Hammasini bajarsangiz +15 ⭐"}</small></div><div class="kv-n" aria-label="${H.n} / 3 bajarildi">${H.n}/3</div></div>
+    ${q("kvMini", H.mini, "⚡", "2 daqiqalik mashq", H.mini ? "Bajarildi, seriya saqlandi" : "8 ta savol, seriyani saqlab qoladi")}
+    ${q("kvDars", H.dars, "📘", "1 ta dars yoki mavzu", H.dars ? "Bajarildi" : "Oxirigacha tugating")}
+    ${q("", H.daq >= 5, "⏱️", "5 daqiqa o'qing", H.daq >= 5 ? "Bajarildi" : H.daq + " / 5 daqiqa")}
+    <button class="kv-es" id="kvEs">⏰ ${E && E.on && !sinx.kim() ? "Eslatma uchun Telegram'ni ulang" : E && E.on ? `Eslatma: har kuni ${String(E.soat).padStart(2, "0")}:00` : "Eslatmani yoqish"}</button></div>`;
+}
+function kunKartaUlash() {
+  const $k = id => $.querySelector(id), m = $k("#kvMini"), d = $k("#kvDars"), e = $k("#kvEs");
+  if (m) m.onclick = miniMashq; if (e) e.onclick = eslatOyna;
+  if (d) d.onclick = () => {  // o'quvchi to'xtagan daraja sahifasiga
+    const bor = k => LESSONS.slice(BOSQICHLAR[k + 1].from, BOSQICHLAR[k + 1].to).filter(l => store.get("lesson" + l.n, null)).length;
+    let dl = 0; if (store.get("yonalish", "") !== "fonetika") { dl = 1; for (let k = 3; k > 1; k--) if (bor(k)) { dl = k; break; } if (dl === 1 && !bor(1) && LESSONS.slice(0, PRE_N).some(l => store.get("lesson" + l.n, null)) && !LESSONS.slice(0, PRE_N).every(l => store.get("lesson" + l.n, null))) dl = 0; }
+    if (dl >= 1 && !OCHIQ_DARAJA.includes(dl) && !pullikOchiq()) return tolovOyna();
+    level = dl; stage = null; bolim = null; render(); window.scrollTo(0, 0);
+  };
+}
+function kunYopTekshir() {  // bosh sahifada: uchala vazifa bajarilgan bo'lsa — kuniga bir marta tabrik oynasi
+  const H = kunVHolat(); if (H.n < 3 || H.yop || mode !== "home" || document.querySelector(".muz-oyna,.qol-ov,.noma-oyna,.pmodal")) return;
+  kunVBelgi("yop"); store.set("xp", store.get("xp", 0) + 15); seriyaBelgila(); nomaQosh("🎉", "Kun yopildi!", "Uchala vazifa bajarildi. +15 ⭐"); sfx("togri");
+  const S = seriya(), E = sinx.kim() ? store.get("eslat", null) : null, o = document.createElement("div"); o.className = "muz-oyna";
+  o.innerHTML = `<div class="muz-ich kv-yop" role="dialog" aria-label="Kun yopildi"><button class="muz-x" aria-label="Yopish">✕</button><div class="muz-shar">${niholSvg(S.n, 0)}</div>
+    <h2>Kun yopildi! 🎉</h2><p>Uchala vazifa bajarildi: <b>+15 ⭐</b><br>Seriyangiz: <b>🔥 ${S.n} kun</b></p>${E && E.on ? "" : `<button class="main" id="kvEs2">⏰ Ertaga eslatib tur</button>`}<button class="${E && E.on ? "main" : "o kv-keyin"}" id="kvOk">${E && E.on ? "Ertagacha!" : "Hozir emas"}</button></div>`;
+  document.body.appendChild(o); const yop = () => { o.remove(); if (mode === "home") render(); };
+  o.querySelector(".muz-x").onclick = o.querySelector("#kvOk").onclick = yop; const e = o.querySelector("#kvEs2"); if (e) e.onclick = () => { yop(); eslatOyna(); };
+}
+// Bot eslatmasi: vaqtni o'quvchi tanlaydi ("eslat" kaliti serverga sinxronlanadi, server/server.js har kuni o'sha soatda yozadi)
+function eslatOyna() {
+  const E = store.get("eslat", null) || { on: 0, soat: 20 }; let soat = E.soat; const ulangan = !!sinx.kim();
+  const o = document.createElement("div"); o.className = "pmodal";
+  o.innerHTML = `<div class="pcard" role="dialog" aria-label="Kunlik eslatma"><h2>⏰ Kunlik eslatma</h2><p class="es-p">Shu kuni hali dars qilmagan bo'lsangiz, Telegram bot tanlagan soatingizda bitta xabar yozadi.</p>
+    <div class="es-s">${[7, 9, 12, 15, 18, 20, 21, 22].map(s => `<button data-s="${s}" aria-pressed="${s === soat}">${String(s).padStart(2, "0")}:00</button>`).join("")}</div>
+    <p class="es-p" id="esX">${ulangan ? "" : "Eslatma kelishi uchun Telegram akkauntingiz ulanishi kerak."}</p>
+    <button class="main" id="esOk">${ulangan ? "Yoqish" : "✈️ Telegram'ni ulab, yoqish"}</button>${E.on ? `<button class="o" id="esOf" style="margin-top:8px">Eslatmani o'chirish</button>` : ""}<button class="o" id="esY" style="margin-top:8px">Yopish</button></div>`;
+  document.body.appendChild(o); const yop = () => { o.remove(); if (mode === "home") render(); };
+  o.onclick = e => { if (e.target === o) yop(); }; o.querySelector("#esY").onclick = yop;
+  o.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { soat = +b.dataset.s; o.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const yoz = on => store.set("eslat", { on, soat, tz: -new Date().getTimezoneOffset() }), of = o.querySelector("#esOf"); if (of) of.onclick = () => { yoz(0); yop(); };
+  o.querySelector("#esOk").onclick = ev => {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (tg && tg.initData && tg.requestWriteAccess && !(u && u.allows_write_to_pm)) { try { return tg.requestWriteAccess(ok => { if (ok) { yoz(1); yop(); } else o.querySelector("#esX").textContent = "Botga yozish ruxsati berilmadi, shuning uchun eslatma yoqilmadi."; }); } catch {} }
+    yoz(1); if (ulangan) return yop();
+    ev.currentTarget.disabled = true; sinx.ula(ev.currentTarget);
+  };
+}
+// 2 daqiqalik mashq: 8 savol. So'zlari bor o'quvchiga — o'zi o'rgangan so'zlar; yangi boshlaganga — o'tilgan harflar
+function miniSavollar() {
+  const W = [], qosh = (lv, j, w) => { if (w && w[0].replace(/[\u064B-\u0652\u0670]/g, "").length <= 14 && !W.some(x => x.a === w[0]) && !/[،,\/]/.test(w[0]) && w[2]) W.push({ a: w[0], b: w[2], m: lv + "-" + j }); };
+  for (const lv in LUGAT) (LUGAT[lv] || []).forEach((T, j) => { const otgan = !!store.get(`bolim3-${lv}-${j}`, null); T.w.forEach((w, i) => { if (otgan || store.get(`soz-${lv}-${j}-${i}`, null)) qosh(lv, j, w); }); });
+  const a1 = LESSONS.slice(PRE_N).some(l => store.get("lesson" + l.n, null));
+  if (W.length < 8 && (a1 || W.length)) (LUGAT[1] || []).slice(0, 2).forEach((T, j) => T.w.forEach(w => qosh(1, j, w)));  // so'zi kam bo'lsa — A1 dagi dastlabki mavzulardan to'ldiriladi
+  let H = W, harf = false;
+  if (W.length < 8) { harf = true; H = []; LESSONS.slice(0, 27).forEach((l, k) => { if (k < 3 || store.get("lesson" + l.n, null)) for (const r of l.title.matchAll(/([A-Za-z'‘’]+(?: [a-z]+)?) \((.)\)/g)) H.push({ a: r[2], b: r[1].replace(/^va /, "") }); }); }
+  let T = shuffle(H); while (T.length < 8) T = T.concat(shuffle(H)); T = T.slice(0, 8);
+  return T.map((x, i) => { const tur = i % 3, uz = tur !== 1, kal = uz ? "b" : "a";  // 0: arabcha → ma'no, 1: ma'no → arabcha, 2: eshitib → ma'no
+    const V = []; for (const y of shuffle(H)) if (y.a !== x.a && y.b !== x.b && !V.includes(y[kal])) { V.push(y[kal]); if (V.length === 3) break; }
+    return { tur, x, harf, tog: x[kal], V: shuffle([x[kal], ...V]) }; });
+}
+function miniMashq() {
+  const Q = miniSavollar(); let k = 0, ok = 0; mode = "mini"; ["homeMode", "lvScreen", "lvFoto"].forEach(c => document.body.classList.remove(c)); document.body.classList.add("lg-on"); document.body.dataset.mini = 1; const qb = document.getElementById("qolBtn"); if (qb) qb.remove();
+  const yop = () => { mode = "home"; render(); window.scrollTo(0, 0); };
+  const savol = () => {
+    if (k >= Q.length) {
+      const b = seriyaBelgila(); kunVBelgi("mini"); store.set("xp", store.get("xp", 0) + ok); const S = seriya();
+      $.innerHTML = `<h2 style="text-align:center">Barakalla!</h2><div class="ser-karta" style="text-align:center">${niholSvg(S.n, 0)}<p style="font-size:18px;margin:8px 0">${Q.length} savoldan <b>${ok}</b> tasi to'g'ri · +${ok + b} ⭐</p><p style="margin:4px 0 8px">🔥 Seriya: <b>${S.n} kun</b></p></div><button class="main" id="mq">Bosh sahifaga</button>`;
+      sfx("togri"); $.querySelector("#mq").onclick = yop; return; }
+    const q = Q[k], ayt = () => tts(q.x.a);
+    $.innerHTML = `<div class="top"><button class="o" id="mx" aria-label="Chiqish" style="padding:6px 12px;font-size:16px">←</button><div class="pbar" style="flex:1;margin:0 10px"><i style="width:${Math.max(k * 100 / Q.length, 2)}%"></i></div><span class="pill">${k + 1}/${Q.length}</span></div>
+      <p class="lg-s" style="text-align:center">${q.tur === 2 ? "Eshiting va toping" : q.tur === 1 ? (q.harf ? "Shu harfni toping" : "Arabchasini toping") : q.harf ? "Bu qaysi harf?" : "Ma'nosini toping"}</p>
+      <div class="mini-s">${q.tur === 2 ? `<button class="o" id="mp" aria-label="Qayta eshitish" style="width:auto;padding:12px 26px;font-size:30px">🔊</button>` : q.tur === 1 ? `<b>${q.x.b}</b>` : `<div class="ar">${q.x.a}</div>`}</div>
+      <div class="mini-v">${q.V.map((v, i) => `<button class="o${q.tur === 1 ? " ar" : ""}" data-v="${i}">${v}</button>`).join("")}</div><div class="fb" id="mfb" aria-live="polite"></div><button class="main" id="mn" disabled>Davom etish</button>`;
+    $.querySelector("#mx").onclick = yop; const p = $.querySelector("#mp"); if (p) { p.onclick = ayt; setTimeout(() => { if (p.isConnected) ayt(); }, 250); }
+    $.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      const t = q.V[+b.dataset.v] === q.tog; ok += t; sfx(t ? "togri" : "xato"); $.querySelectorAll("[data-v]").forEach(x => { x.disabled = true; if (q.V[+x.dataset.v] === q.tog) x.classList.add("ok"); }); if (!t) b.classList.add("bad");
+      const f = $.querySelector("#mfb"); f.className = "fb " + (t ? "ok" : "bad"); f.innerHTML = `${t ? "To'g'ri!" : "To'g'risi:"} <span class="ar">${q.x.a}</span> — ${q.x.b}`; if (q.tur !== 2) ayt();
+      const n = $.querySelector("#mn"); n.disabled = false; n.onclick = () => { k++; savol(); }; });
+  };
+  savol(); window.scrollTo(0, 0);
 }
 function seriyaTekshir() {  // bosh sahifada: muzlagan bo'lsa — kuniga bir marta oyna; 20:00 dan keyin dars qilinmagan bo'lsa — eslatma
   const S = seriya(), d = kunISO(0); store.set("streak", S.n);
@@ -3133,6 +3224,7 @@ function levelsScreen(streak, total) {
               <small class="tn-iz">${kel ? `Keyingi daraja <b>${kel[0]}</b>: ${kel[1]} ball kerak (hozir ${ball}). Umumiy ball — 4 ko'nikma o'rtachasi` : "Eng yuqori daraja — C1!"}</small></div>`;
           })()}`;
       })()}</div>
+${kunKarta()}
 ${(n => n ? `<button class="main" id="takBtn" style="margin:14px 0 4px;background:linear-gradient(135deg,#c9a227,#8a6d12)">🔁 Bugun takrorlash: ${n} so'z</button>` : "")(takBugun().length)}
 <button class="main" id="dtest" style="margin:14px 0 4px">📝 Darajani tekshirish${(r => r ? ` · ${r.d}` : "")(store.get("dtest", null))}</button>
     ${tilPapka ? `<button class="o" id="tilOrqa" style="margin:10px 0 4px">‹ Yo'nalishlar</button><button class="main" id="suhbatBtn" style="margin:6px 0 4px">🎤 So'zlashuv mashqi — 60 mavzu</button>` : ""}
@@ -3153,7 +3245,8 @@ ${(n => n ? `<button class="main" id="takBtn" style="margin:14px 0 4px;backgroun
   const sbb = $.querySelector("#suhbatBtn"); if (sbb) sbb.onclick = suhbatMashq;
   const ya = $.querySelector(".yn-alm"); if (ya) ya.onclick = e => { e.preventDefault(); store.set("yonalish", store.get("yonalish", "") === "fonetika" ? "til" : "fonetika"); render(); };
   const nb = $.querySelector("#nomaBtn"); if (nb) nb.onclick = nomaOyna;
-  setTimeout(seriyaTekshir, 900);
+  kunKartaUlash();
+  setTimeout(() => { seriyaTekshir(); kunYopTekshir(); }, 900);
   jonliYukla();
   const jt = $.querySelector("#jonli"); if (jt) jt.onclick = () => {
     const r = JONLI[0]; sendResult({ lesson: "JONLI DARS", score: `${r.guruh} ${r.sana} ${r.soat}`, xp: "" });
@@ -28439,6 +28532,8 @@ function inshoDars(lv, j) {
       ${X.map((x, i) => `<div style="background:${XONA_RANG[i % XONA_RANG.length]};border:2px solid #5d4037;padding:8px 6px;min-height:${x.n === "غُرْفَةُ الجُلوسِ" || x.n === "غُرْفَةُ الضُّيوفِ" ? 110 : 84}px;${(() => { const k = X.length > 4 ? 3 : 2, q = X.length % k; return q && i === X.length - 1 ? `grid-column:span ${k - q + 1};` : ""; })()}position:relative">
         ${tahrir ? `<button data-del="${i}" aria-label="O'chirish" style="position:absolute;top:2px;left:4px;border:0;background:none;font-size:16px;color:#8d6e63;cursor:pointer">✕</button>` : ""}
         <div class="ar" style="font-weight:700;font-size:16px;color:#4e342e;text-align:center">${x.n}</div>
+        ${x.ol ? `${xonaPlanSvg(x.ol)}<div dir="ltr" style="text-align:center;font:700 14px system-ui,sans-serif;color:#4e342e">${x.ol.m2} m²</div>` : ""}
+        ${tahrir && /^(nuqta|skaner)$/.test(uySkanerTur) ? `<button data-olch="${i}" dir="ltr" style="display:block;width:100%;min-height:44px;margin-top:6px;border:1px solid #003a24;border-radius:10px;background:#003a24;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer">📷 ${x.ol ? "Qayta o'lchash" : "Kamera bilan o'lchash"}</button>` : ""}
         ${tahrir ? `<input data-x="${i}" value="${(x.j || "").replace(/"/g, "&quot;")}" placeholder="سرير، خزانة…" dir="rtl" lang="ar" style="width:100%;box-sizing:border-box;margin-top:6px;padding:6px 4px;border:1px solid #bcaaa4;border-radius:8px;font-size:15px;font-family:inherit;background:rgba(255,255,255,.8)">` : `<div class="ar" style="font-size:14px;text-align:center;margin-top:4px">${x.j || ""}</div>`}
       </div>`).join("")}
     </div>`; };
@@ -28542,7 +28637,8 @@ function inshoDars(lv, j) {
       return;
     }
     if (D.xarita) {
-      $.innerHTML = top(2) + `<p class="lg-s">${D.anketaIzoh}</p>
+      if (uySkanerTur === null && uySkaner()) { uySkanerTur = "yoq"; uySkaner().mavjud().then(r => { uySkanerTur = r.turi; if (r.turi !== "yoq" && $.querySelector("[data-add]")) { if (A.xona) $.querySelectorAll("input[data-x]").forEach(x => A.xona[+x.dataset.x].j = x.value.trim()); anketa(); } }).catch(() => {}); }
+      $.innerHTML = top(2) + `<p class="lg-s">${D.anketaIzoh}</p>${/^(nuqta|skaner)$/.test(uySkanerTur) ? `<p class="lg-s">📷 <b>Xonani kamera bilan o'lchash mumkin.</b> ${uySkanerTur === "skaner" ? "Xonani telefon bilan sekin aylanib chiqing" : "Burchaklarni polda ketma-ket belgilab chiqing"}, chizmasi o'lchamlari bilan chiqadi. Video saqlanmaydi.</p>` : ""}
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px">${D.xarita.map(n => `<button class="o ar" data-add="${n}" style="padding:6px 10px;font-size:15px">+ ${n}</button>`).join("")}</div>
         <div style="margin-bottom:90px">${xaritaHtml(true)}${KLAV}</div>
         ${pas(`<button class="main" id="nx">Davom etish</button>`)}`;
@@ -28551,6 +28647,19 @@ function inshoDars(lv, j) {
       klavUlash([...$.querySelectorAll("input[data-x]")].length ? [...$.querySelectorAll("input[data-x]")] : [document.createElement("input")]);
       $.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { A.xona = A.xona || []; yig(); A.xona.push({ n: b.dataset.add, j: "" }); store.set(`insho-${lv}-${j}-anketa`, A); anketa(); });
       $.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { yig(); A.xona.splice(+b.dataset.del, 1); store.set(`insho-${lv}-${j}-anketa`, A); anketa(); });
+      $.querySelectorAll("[data-olch]").forEach(b => b.onclick = async () => {
+        const x = A.xona[+b.dataset.olch], matn = b.textContent; yig(); b.disabled = true; b.textContent = "Kamera ochilmoqda…";
+        try {
+          const r = await uySkaner().olch(), p = xonaPlani(r);
+          if (!p) throw { message: "Chizma chiqmadi: kamida 3 ta burchakni belgilang" };
+          x.ol = p; const J = [...new Set((r.jihoz || []).map(o => SKANER_JIHOZ[o.tur] && SKANER_JIHOZ[o.tur][1]).filter(Boolean))]; if (!x.j && J.length) x.j = J.join("، ");
+          store.set(`insho-${lv}-${j}-anketa`, A); if (b.isConnected) anketa();
+        } catch (e) {
+          b.disabled = false; b.textContent = matn; if (e && e.code === "BEKOR") return;
+          let x2 = b.parentNode.querySelector(".olx"); if (!x2) { x2 = document.createElement("div"); x2.className = "olx"; x2.dir = "ltr"; x2.style.cssText = "margin-top:4px;font:600 13px system-ui,sans-serif;color:#b71c1c;text-align:center"; b.after(x2); }
+          x2.textContent = e && e.code === "RUXSAT" ? "Kameraga ruxsat berilmadi. Telefon sozlamalaridan Hobbi'ga kamera ruxsatini yoqing." : (e && e.message) || "O'lchab bo'lmadi";
+        }
+      });
       $.querySelector("#nx").onclick = () => { if (A.xona) yig(); insho(); };
       return;
     }
@@ -29170,6 +29279,38 @@ function hxStrelkaEski(c, sh = 0) {
 // keyin har harf o'z darsidan bitta oldingi varaqda (5 ل, 6 ج, … 8 س, 9 ش, … 26 ض); 27-varaq 26-ning takrori
 const HX_VARAQ = { ...Object.fromEntries(PROGRAMMA.map(([n, c]) => [c, n - 1])), "ا": 1, "ب": 1, "ت": 2, "ن": 3, "ي": 4, "م": 4 };
 // varaqni yuklab olish: Telegram ichida — Telegram.WebApp.downloadFile (Bot API 8.0), bo'lmasa oddiy havola
+// Kamera bilan xona o'lchash (2026-12-29, rahbar): do'kon ilovasidagi UySkaner plagini (app/uy-skaner) — Android ARCore, iPhone ARKit/RoomPlan. Saytda yo'q.
+const uySkaner = () => { const C = window.Capacitor; return (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.UySkaner) || null; };
+let uySkanerTur = null;  // null — hali so'ralmagan; "yoq" | "nuqta" | "skaner"
+const SKANER_JIHOZ = { bed: ["🛏️", "سَريرٌ"], chair: ["🪑", "كُرْسِيٌّ"], table: ["🟫", "طاوِلَةٌ"], sofa: ["🛋️", "أَريكَةٌ"], television: ["📺", "تِلْفازٌ"], storage: ["🗄️", "خِزانَةٌ"], refrigerator: ["🧊", "ثَلّاجَةٌ"], stove: ["🍳", "مَوْقِدٌ"], oven: ["🍳", "فُرْنٌ"], sink: ["🚰", "مَغْسَلَةٌ"], bathtub: ["🛁", "حَوْضُ اسْتِحْمامٍ"], toilet: ["🚽", "مِرْحاضٌ"], washerDryer: ["🧺", "غَسّالَةٌ"], fireplace: ["🔥", "مِدْفَأَةٌ"], stairs: ["🪜", "دَرَجٌ"] };
+// plagin natijasi (metr, yuqoridan ko'rinish) → chizma: eng uzun devor gorizontal, boshlanishi 0,0; yaroqsiz bo'lsa null
+const xonaPlani = r => {
+  const m = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), son = a => Array.isArray(a) && a.every(Number.isFinite);
+  let q = (r.burchak || []).filter(son).map(p => [p[0], p[1]]);
+  if (q.length < 3) {  // faqat devorlar berilgan: uchlari yaqinini ulab, aylana yo'l tuziladi
+    const D = (r.devor || []).filter(son).map(d => [[d[0], d[1]], [d[2], d[3]]]); q = [];
+    if (D.length >= 3) { const b = D.shift(); q = [b[0], b[1]];
+      while (D.length) { const o = q[q.length - 1]; let e = 0, u = 0, y = Infinity;
+        D.forEach((d, i) => [0, 1].forEach(k => { const z = m(o, d[k]); if (z < y) { y = z; e = i; u = k; } }));
+        const d = D.splice(e, 1)[0]; if (y > .02) q[q.length - 1] = [(o[0] + d[u][0]) / 2, (o[1] + d[u][1]) / 2]; q.push(d[1 - u]); }
+      if (m(q[0], q[q.length - 1]) < 1) { const z = q.pop(); q[0] = [(q[0][0] + z[0]) / 2, (q[0][1] + z[1]) / 2]; } } }
+  q = q.filter((p, i) => m(p, q[(i + 1) % q.length]) > .03);
+  if (q.length < 3) return null;
+  let uz = 0; q.forEach((p, i) => { if (m(p, q[(i + 1) % q.length]) > m(q[uz], q[(uz + 1) % q.length])) uz = i; });
+  const a = q[uz], b = q[(uz + 1) % q.length], g = -Math.atan2(b[1] - a[1], b[0] - a[0]), ay = p => [p[0] * Math.cos(g) - p[1] * Math.sin(g), p[0] * Math.sin(g) + p[1] * Math.cos(g)];
+  const Q = q.map(ay), x0 = Math.min(...Q.map(p => p[0])), y0 = Math.min(...Q.map(p => p[1])), yax = v => Math.round(v * 100) / 100;
+  const sur = p => { const z = ay(p); return [yax(z[0] - x0), yax(z[1] - y0)]; }, kes = L => (L || []).filter(son).map(d => [...sur([d[0], d[1]]), ...sur([d[2], d[3]])]);
+  const P = q.map(sur), m2 = Math.abs(P.reduce((s, p, i) => { const n = P[(i + 1) % P.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2;
+  if (m2 < .5 || m2 > 1000) return null;
+  return { q: P, e: kes(r.eshik), d: kes(r.deraza), b: (r.jihoz || []).filter(o => SKANER_JIHOZ[o.tur] && son([o.x, o.z])).map(o => [SKANER_JIHOZ[o.tur][0], ...sur([o.x, o.z])]), m2: Math.round(m2 * 10) / 10 };
+};
+const xonaPlanSvg = o => { const X = o.q.map(p => p[0]), Y = o.q.map(p => p[1]), W = Math.max(...X), H = Math.max(...Y), s = Math.max(W, H) / 100, c = 12 * s, mx = W / 2, my = H / 2;
+  const yoz = o.q.map((p, i) => { const n = o.q[(i + 1) % o.q.length], dx = n[0] - p[0], dy = n[1] - p[1], L = Math.hypot(dx, dy); if (L < 12 * s) return "";
+    let x = (p[0] + n[0]) / 2, y = (p[1] + n[1]) / 2, nx = dy / L, ny = -dx / L; if (nx * (x - mx) + ny * (y - my) < 0) { nx = -nx; ny = -ny; }
+    let g = Math.atan2(dy, dx) * 180 / Math.PI; if (g > 90.5 || g <= -89.5) g += 180;
+    x += nx * 7 * s; y += ny * 7 * s; return `<text x="${x}" y="${y}" transform="rotate(${g} ${x} ${y})" text-anchor="middle" dominant-baseline="central" font-size="${8 * s}">${L.toFixed(2)}</text>`; }).join("");
+  const ch = (L, r) => L.map(d => `<line x1="${d[0]}" y1="${d[1]}" x2="${d[2]}" y2="${d[3]}" stroke="${r}" stroke-width="${2.4 * s}"/>`).join("");
+  return `<svg class="xplan" role="img" aria-label="Xona chizmasi, ${o.m2} kvadrat metr" viewBox="${-c} ${-c} ${W + 2 * c} ${H + 2 * c}" direction="ltr" style="display:block;width:100%;max-height:230px;margin:6px auto 0;font-family:system-ui,sans-serif;font-weight:700" fill="#4e342e"><polygon points="${o.q.map(p => p.join()).join(" ")}" fill="#fffdf6" stroke="#5d4037" stroke-width="${2.4 * s}" stroke-linejoin="round"/>${ch(o.e, "#e0b98a")}${ch(o.d, "#64b5f6")}${o.b.map(b => `<text x="${b[1]}" y="${b[2]}" text-anchor="middle" dominant-baseline="central" font-size="${12 * s}">${b[0]}</text>`).join("")}${yoz}</svg>`; };
 // do'kon ilovalarida (iPhone/Android, Capacitor) <a download> ishlamaydi — fayl keshga yozilib, tizimning «Ulashish/Saqlash» oynasi ochiladi. true — shu yo'l ishladi
 async function ilovadaSaqla(url, nom) {
   const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins;
@@ -30049,6 +30190,7 @@ function qollanmaTugma(key) {  // «❓ Yordam» — shu ekran qo'llanmasini qay
   b.onclick = () => qollanmaTekshir(true);
 }
 function render() {
+  if (document.body.dataset.mini) { delete document.body.dataset.mini; document.body.classList.remove("lg-on"); }  // mini-mashqdan chiqildi: pastki menyu qaytadi
   savePos();
   if (mode !== "home") { const qb = document.getElementById("qolBtn"); if (qb) qb.remove(); }
   document.body.classList.toggle("examMode", !!(LESSON && LESSON.exam) && mode !== "home");
@@ -30430,9 +30572,9 @@ setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
   document.body.appendChild(p); ov();
 })();
 // kirgan kunlar (kalendar uchun)
-(() => { const d = new Date().toISOString().slice(0, 10), K = store.get("kunlar", []); if (!K.includes(d)) { K.push(d); store.set("kunlar", K.slice(-800)); } })();
+(() => { const d = kunISO(0), K = store.get("kunlar", []); if (!K.includes(d)) { K.push(d); store.set("kunlar", K.slice(-800)); } })();
 // o'qish vaqti: ilova ochiq va ko'rinib turgan har 15 soniya kun hisobiga qo'shiladi
-setInterval(() => { if (document.hidden) return; const d = new Date().toISOString().slice(0, 10), V = store.get("vaqt", {}); V[d] = (V[d] || 0) + 15; store.set("vaqt", V); }, 15000);
+setInterval(() => { if (document.hidden) return; const d = kunISO(0), V = store.get("vaqt", {}); V[d] = (V[d] || 0) + 15; store.set("vaqt", V); }, 15000);
 // --- Xazinalar (yutuqlar): har guruhda bosqichma-bosqich medallar; olingan sana store "xz_<id>" da
 const XZ_DARAJA = [["Bronza", "#ffd7b0", "#c47a3e", "#8a4f20"], ["Kumush", "#ffffff", "#b9c2cc", "#6d7782"], ["Oltin", "#fff3b0", "#e2b52c", "#a87a0a"], ["Platina", "#eafff8", "#8fc9b8", "#3f7f6d"], ["Olmos", "#f0f4ff", "#8fa6f0", "#4057b8"]];
 const XAZINA = [
@@ -30446,7 +30588,7 @@ const XAZINA = [
   ["🏅", "Sertifikatlar", "bosqich va darajalar yakuni", [["🎖️", "Faxriy yorliq", 1, 0], ["📜", "Ikki sertifikat", 2, 1], ["🏅", "Uch sertifikat", 3, 2], ["🥇", "Besh sertifikat", 5, 3], ["💎", "Barcha darajalar", 8, 4]]],
 ];
 function xazinaQiymat() {
-  const V = store.get("vaqt", {}), kun = new Set(store.get("kunlar", [])); LESSONS.forEach(l => { const r = store.get("lesson" + l.n, null); if (r && r.at) kun.add(new Date(r.at).toISOString().slice(0, 10)); });
+  const V = store.get("vaqt", {}), kun = new Set(store.get("kunlar", [])); LESSONS.forEach(l => { const r = store.get("lesson" + l.n, null); if (r && r.at) kun.add(sanaISO(r.at)); });
   const K = [...kun].sort(); let eng = 0, joriy = 0, old = null;
   K.forEach(d => { joriy = old && (new Date(d) - new Date(old)) === 864e5 ? joriy + 1 : 1; eng = Math.max(eng, joriy); old = d; });
   let mavzu = 0; for (let k = 1; k <= 6; k++) BOLIMLAR.forEach((_, b) => { const T = b && bolimMavzu(b, k); if (T) mavzu += T.filter((_, j) => store.get(`bolim${b}-${k}-${j}`, null)).length; });
@@ -30477,7 +30619,7 @@ function xazinaHtml() {
 function profilScreen(oy) {
   mode = "profil"; document.body.classList.remove("homeMode", "lvScreen", "qMode", "examMode", "lvFoto");
   const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, ism = [u.first_name, u.last_name].filter(Boolean).join(" ") || "O'quvchi";
-  const sana = l => { const r = store.get("lesson" + l.n, null); return r && r.at ? new Date(r.at).toISOString().slice(0, 10) : null; };
+  const sana = l => { const r = store.get("lesson" + l.n, null); return r && r.at ? sanaISO(r.at) : null; };
   const kunlar = new Set([...store.get("kunlar", []), ...LESSONS.map(sana).filter(Boolean)]);
   const pb = (a, n) => { const p = n ? Math.round(a * 100 / n) : 0; return `<span class="pbar thin" style="flex:1;max-width:45%;align-self:center"><i style="width:${Math.max(p, 2)}%"></i></span>`; };
   // har mavzu — bitta "chip": o'qilgani yashil ✓, qolgani kulrang
@@ -30511,13 +30653,13 @@ function profilScreen(oy) {
   const bosh = (new Date(y, m, 1).getDay() + 6) % 7, kun = new Date(y, m + 1, 0).getDate(), iso = d => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const oyda = [...kunlar].filter(d => d.startsWith(iso(1).slice(0, 7))).length;
   // yashil — kirgan kun, muz — birinchi kirgan kundan keyin o'tkazib yuborilgan kun, kulrang — hali kelmagan
-  const bugunS = bugun.toISOString().slice(0, 10), birinchi = [...kunlar].sort()[0] || bugunS;
+  const bugunS = kunISO(0), birinchi = [...kunlar].sort()[0] || bugunS;
   const kal = ["Du","Se","Ch","Pa","Ju","Sh","Ya"].map(d => `<b>${d}</b>`).join("") + "<i class='bos'></i>".repeat(bosh)
     + Array.from({ length: kun }, (_, i) => { const d = iso(i + 1), c = kunlar.has(d) ? "on" : d > birinchi && d < bugunS ? "muz" : "";
       return `<i class="${c} ${d === bugunS ? "bugun" : ""}">${i + 1}</i>`; }).join("");
   // sarlavha: Mutolaa profili kabi — ism, ID, unvon, qo'shilgan sana, 4 karta, yorliqlar
   const V = store.get("vaqt", {}), dk = s => s >= 3600 ? `${Math.floor(s / 3600)} s. ${Math.floor(s % 3600 / 60)} daq.` : `${Math.floor(s / 60)} daq.`;
-  const kunS = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), yig = (a, b) => { let s = 0; for (let n = a; n < b; n++) s += V[kunS(n)] || 0; return s; };
+  const kunS = kunISO, yig = (a, b) => { let s = 0; for (let n = a; n < b; n++) s += V[kunS(n)] || 0; return s; };
   const jami = Object.values(V).reduce((s, x) => s + x, 0), h7 = yig(0, 7), o7 = yig(7, 14), foiz = o7 ? Math.round((h7 - o7) * 100 / o7) : null;
   const tugadi = LESSONS.filter(l => store.get("lesson" + l.n, null)).length;
   const unvon = tugadi >= LESSONS.length * .75 ? "Arab tili ustasi" : tugadi >= 86 ? "Faol o'quvchi" : tugadi >= 51 ? "Yaxshi o'quvchi" : tugadi >= 28 ? "Harflarni bilgan" : "Yangi o'quvchi";
