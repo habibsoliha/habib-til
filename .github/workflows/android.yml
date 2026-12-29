@@ -63,9 +63,19 @@ jobs:
             buildTypes { release { signingConfig signingConfigs.release } }
           }
           EOF
+          # 16 KB xotira sahifalari (Google Play talabi): kutubxonalarni to'g'ri joylash uchun AGP 8.5.1+ kerak
+          sed -i "s/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.7.3/" build.gradle
+          sed -i "s/gradle-[0-9.]*-\(all\|bin\).zip/gradle-8.9-bin.zip/" gradle/wrapper/gradle-wrapper.properties
+          grep -q "gradle:8.7.3" build.gradle && grep -q "gradle-8.9-bin" gradle/wrapper/gradle-wrapper.properties
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease --no-daemon
           rm -f app/upload.p12
+      - name: 16 KB tekshiruvi
+        working-directory: app/android/app/build/outputs
+        run: |
+          ZA=$(ls -d $ANDROID_HOME/build-tools/3[5-9]* | sort -V | tail -1)/zipalign
+          "$ZA" -c -P 16 -v 4 apk/release/app-release.apk | grep -E "\.so|Verif"
+          "$ZA" -c -P 16 4 apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: hobbi-${{ inputs.versionName }}
