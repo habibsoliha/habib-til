@@ -179,6 +179,8 @@
 .mini-s{display:grid;place-items:center;min-height:130px;margin:8px 0 14px;padding:16px;border-radius:20px;background:linear-gradient(160deg,#0f6b45,#003a24);color:#fff;text-align:center;font-size:26px}.mini-s .ar{font-size:46px;line-height:1.6;direction:rtl;color:#f3dc8f}.mini-v{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.mini-v .o{min-height:60px;margin:0;font-size:17px;overflow-wrap:anywhere}.mini-v .o.ar{font-size:25px;direction:rtl}
 html.tun .kv-q,html.tun .es-s button{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun .kv-q.ok{background:#12351f;border-color:#2f6b42}html.tun .kv-m small{color:#b9c2b8}html.tun .kv-ik{background:#24352c}html.tun .kv-n,html.tun .kv-es{color:#e8c766!important}html.tun .kv-yop{background:linear-gradient(#2a2a18,#16241d 60%)!important}
 html.tun .kv-yop h2,html.tun .kv-yop p,html.tun .pcard h2,html.tun .es-p{color:#ece8dc!important}html.tun .kv{box-shadow:0 4px 0 #3a3a22}
+.liga-q{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;padding:6px 12px;border-radius:14px;background:#fff;border:1.5px solid #e6dcbf;font-family:system-ui,sans-serif}.liga-q.men{border-color:#0f6b45;background:#e9f6ec}.liga-o{width:30px;flex:none;text-align:center;font:800 18px system-ui;color:#5c5134}.liga-q .kv-m{flex:1;min-width:0;text-align:left}.liga-q .kv-m b{overflow-wrap:anywhere}.liga-b{flex:none;font:800 18px system-ui;color:#0f6b45}.liga-i{margin:10px 2px 0;font:14px/1.45 system-ui;color:#4d4530}
+html.tun .liga-q{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun .liga-q.men{background:#12351f;border-color:#4fa56b}html.tun .liga-b,html.tun .liga-o{color:#e8c766}html.tun .liga-i{color:#cfd6cc}
 .ser-bosh{display:flex;align-items:center;gap:8px}.ser-bosh b{font-size:17px}.ser-bosh small{display:block;color:#7a7a6a;font-size:12.5px}
 .ser-olov{margin-left:auto;font:800 22px system-ui;color:#f08a24;white-space:nowrap}.muzli .ser-olov{color:#2fa8dc}
 .ser-hafta{display:flex;justify-content:space-between;margin-top:10px;position:relative}
@@ -1047,7 +1049,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v293";
+const VERSION = "v294";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3099,6 +3101,23 @@ function kunKartaUlash() {
     level = dl; stage = null; bolim = null; render(); window.scrollTo(0, 0);
   };
 }
+// --- Guruhlar bellashuvi (2026-12-30): server /guruh dan; guruhga Telegram bot havolasi orqali qo'shiladi. A'zo bo'lmaganga karta chiqmaydi
+const ligaXot = () => { try { const x = JSON.parse(localStorage.getItem("alif__liga")); return x && x.id === tgId() ? x : null; } catch { return null; } };  // "__" — sinxronlanmaydi
+function ligaKarta() {
+  const X = ligaXot(), L = X && X.L; if (!L || !L.guruh) return "";
+  const e = t => String(t).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";"), G = L.guruh, qoldi = 7 - (new Date(Date.now() + 300 * 6e4).getUTCDay() + 6) % 7;
+  const q = x => `<div class="liga-q${x.men ? " men" : ""}"><span class="liga-o">${["🥇", "🥈", "🥉"][x.o - 1] || x.o}</span><span class="kv-m"><b>${e(x.nom)}</b><small>${x.faol} / ${x.n} kishi shug'ullandi</small></span><span class="liga-b">${x.ball}</span></div>`;
+  return `<div class="ser-karta kv liga-k"><div class="ser-bosh"><div><b>🏆 Guruhlar bellashuvi</b><small>${qoldi === 1 ? "Bugun oxirgi kun" : "Hafta tugashiga " + qoldi + " kun"} · bir kishiga o'rtacha ball</small></div></div>
+    ${G.kerak ? `<p class="liga-i">«${e(G.nom)}» bellashuvga kirishi uchun yana ${G.kerak} kishi qo'shilishi kerak.</p>` : ""}${L.jadval.map(q).join("")}
+    <p class="liga-i">Siz bu hafta: <b>${L.men.kun} kun, ${L.men.ball} ball</b><br>Shug'ullangan kun 10 ball, har daqiqa 1 ball. Kuniga ko'pi 20.</p></div>`;
+}
+let ligaT = 0;
+async function ligaYangila() {  // bosh sahifa ochilganda, ko'pi bilan daqiqada bir marta
+  const k = sinx.kim(); if (!SERVER || !k || Date.now() - ligaT < 6e4) return; ligaT = Date.now();
+  try { const r = await fetch(SERVER + "/guruh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(k) }); if (!r.ok) return;
+    const L = await r.json(); localStorage.setItem("alif__liga", JSON.stringify({ id: tgId(), L: L && L.guruh && Array.isArray(L.jadval) && L.men ? L : null }));
+    const b = document.getElementById("lgBox"); if (b) b.innerHTML = ligaKarta(); } catch {}
+}
 function kunYopTekshir() {  // bosh sahifada: uchala vazifa bajarilgan bo'lsa — kuniga bir marta tabrik oynasi
   const H = kunVHolat(); if (H.n < 3 || H.yop || mode !== "home" || document.querySelector(".muz-oyna,.qol-ov,.noma-oyna,.pmodal")) return;
   kunVBelgi("yop"); store.set("xp", store.get("xp", 0) + 15); seriyaBelgila(); nomaQosh("🎉", "Kun yopildi!", "Uchala vazifa bajarildi. +15 ⭐"); sfx("togri");
@@ -3224,7 +3243,7 @@ function levelsScreen(streak, total) {
               <small class="tn-iz">${kel ? `Keyingi daraja <b>${kel[0]}</b>: ${kel[1]} ball kerak (hozir ${ball}). Umumiy ball — 4 ko'nikma o'rtachasi` : "Eng yuqori daraja — C1!"}</small></div>`;
           })()}`;
       })()}</div>
-${kunKarta()}
+${kunKarta()}<div id="lgBox">${ligaKarta()}</div>
 ${(n => n ? `<button class="main" id="takBtn" style="margin:14px 0 4px;background:linear-gradient(135deg,#c9a227,#8a6d12)">🔁 Bugun takrorlash: ${n} so'z</button>` : "")(takBugun().length)}
 <button class="main" id="dtest" style="margin:14px 0 4px">📝 Darajani tekshirish${(r => r ? ` · ${r.d}` : "")(store.get("dtest", null))}</button>
     ${tilPapka ? `<button class="o" id="tilOrqa" style="margin:10px 0 4px">‹ Yo'nalishlar</button><button class="main" id="suhbatBtn" style="margin:6px 0 4px">🎤 So'zlashuv mashqi — 60 mavzu</button>` : ""}
@@ -3245,7 +3264,7 @@ ${(n => n ? `<button class="main" id="takBtn" style="margin:14px 0 4px;backgroun
   const sbb = $.querySelector("#suhbatBtn"); if (sbb) sbb.onclick = suhbatMashq;
   const ya = $.querySelector(".yn-alm"); if (ya) ya.onclick = e => { e.preventDefault(); store.set("yonalish", store.get("yonalish", "") === "fonetika" ? "til" : "fonetika"); render(); };
   const nb = $.querySelector("#nomaBtn"); if (nb) nb.onclick = nomaOyna;
-  kunKartaUlash();
+  kunKartaUlash(); ligaYangila();
   setTimeout(() => { seriyaTekshir(); kunYopTekshir(); }, 900);
   jonliYukla();
   const jt = $.querySelector("#jonli"); if (jt) jt.onclick = () => {
