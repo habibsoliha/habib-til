@@ -1,0 +1,10 @@
+{
+  "name": "uy-skaner",
+  "version": "1.0.0",
+  "description": "Hobbi: xona burchaklarini kamera bilan o'lchash (ARCore / ARKit / RoomPlan)",
+  "license": "UNLICENSED",
+  "author": "Habib Academy",
+  "files": ["android/src/main/", "android/build.gradle", "ios/Sources", "UySkaner.podspec"],
+  "peerDependencies": { "@capacitor/core": "^6.0.0" },
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
+}

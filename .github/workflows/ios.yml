@@ -37,6 +37,7 @@ jobs:
           mkdir app && cd app
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6 @capacitor/assets@3 @capacitor/filesystem@6 @capacitor/share@6
+          npm i --install-links ../site/.github/uy-skaner   # kamera bilan xona o'lchash plagini
           mkdir www && rsync -a --exclude '.git' --exclude '.github' ../site/ www/
           cat > capacitor.config.json <<'EOF'
           { "appId": "uz.habibacademy.hobbi", "appName": "Hobbi", "webDir": "www",
@@ -63,7 +64,7 @@ jobs:
           P=App/Info.plist
           qoy() { /usr/libexec/PlistBuddy -c "Delete :$1" "$P" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "$P"; }
           qoy NSMicrophoneUsageDescription string "Talaffuzingizni yozib olib, ustoz ovozi bilan solishtirish uchun mikrofon kerak."
-          qoy NSCameraUsageDescription string "Insho va profil uchun rasmga olishda kamera kerak."
+          qoy NSCameraUsageDescription string "Insho va profil uchun rasmga olish hamda xonani kamera bilan o'lchab, chizmasini yasash uchun kerak."
           qoy NSPhotoLibraryUsageDescription string "Insho va profilga rasm tanlash uchun galereya kerak."
           qoy NSPhotoLibraryAddUsageDescription string "Tayyor inshoni galereyaga saqlash uchun ruxsat kerak."
           qoy ITSAppUsesNonExemptEncryption bool false
@@ -77,6 +78,11 @@ jobs:
           xcodebuild -version
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Haqiqiy iPhone uchun ham yig'ilishini tekshirish (imzosiz)
+        working-directory: app/ios/App
+        run: |
+          set -euo pipefail
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath buildq CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Virtual iPhone'da ochish va skrinshot
         working-directory: app/ios/App
         run: |
