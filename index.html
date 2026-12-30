@@ -180,6 +180,8 @@
 html.tun .kv-q,html.tun .es-s button{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun .kv-q.ok{background:#12351f;border-color:#2f6b42}html.tun .kv-m small{color:#b9c2b8}html.tun .kv-ik{background:#24352c}html.tun .kv-n,html.tun .kv-es{color:#e8c766!important}html.tun .kv-yop{background:linear-gradient(#2a2a18,#16241d 60%)!important}
 html.tun .kv-yop h2,html.tun .kv-yop p,html.tun .pcard h2,html.tun .es-p{color:#ece8dc!important}html.tun .kv{box-shadow:0 4px 0 #3a3a22}
 .liga-q{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;padding:6px 12px;border-radius:14px;background:#fff;border:1.5px solid #e6dcbf;font-family:system-ui,sans-serif}.liga-q.men{border-color:#0f6b45;background:#e9f6ec}.liga-o{width:30px;flex:none;text-align:center;font:800 18px system-ui;color:#5c5134}.liga-q .kv-m{flex:1;min-width:0;text-align:left}.liga-q .kv-m b{overflow-wrap:anywhere}.liga-b{flex:none;font:800 18px system-ui;color:#0f6b45}.liga-i{margin:10px 2px 0;font:14px/1.45 system-ui;color:#4d4530}
+.liga-t{display:flex;gap:6px;margin-top:10px}.liga-t button{flex:1;min-width:0;min-height:52px;margin:0;padding:6px 2px;border-radius:12px;border:1.5px solid #e6dcbf;background:#fff;color:#4d4530;font:700 13px/1.2 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.liga-t button span{font-size:18px}.liga-t button[aria-pressed="true"]{background:#0f6b45;border-color:#0f6b45;color:#fff}.liga-uz{text-align:center;color:#8a7444;font:700 14px system-ui;margin-top:6px}.liga-kich{font-size:13px}.liga-ch{background:none;border:0;box-shadow:none;width:auto;min-height:44px;margin:0;padding:4px;color:inherit;font:inherit;text-decoration:underline}.liga-ha{margin-top:12px}
+html.tun .liga-t button{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun .liga-t button[aria-pressed="true"]{background:#1d7a50;border-color:#4fa56b;color:#fff}html.tun .liga-uz{color:#cfd6cc}
 html.tun .liga-q{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun .liga-q.men{background:#12351f;border-color:#4fa56b}html.tun .liga-b,html.tun .liga-o{color:#e8c766}html.tun .liga-i{color:#cfd6cc}
 .ser-bosh{display:flex;align-items:center;gap:8px}.ser-bosh b{font-size:17px}.ser-bosh small{display:block;color:#7a7a6a;font-size:12.5px}
 .ser-olov{margin-left:auto;font:800 22px system-ui;color:#f08a24;white-space:nowrap}.muzli .ser-olov{color:#2fa8dc}
@@ -1072,7 +1074,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v295";
+const VERSION = "v296";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -2431,8 +2433,8 @@ function confetti(n = 40) {
     /* v37: darslar xaritasi (bosqichma-bosqich yo'l) va g'alaba animatsiyasi */
     .map { position:relative; padding:10px 0 30px; }
     .trail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
-    .trail .t-all { fill:none; stroke:#c9a227; stroke-opacity:.45; stroke-width:5; stroke-dasharray:2 12; stroke-linecap:round; }
-    .trail .t-done { fill:none; stroke:#0f6b45; stroke-width:6; stroke-linecap:round; }
+    .trail .t-all { fill:none; stroke:#c9a227; stroke-opacity:.45; stroke-width:8; stroke-dasharray:.1 17; stroke-linecap:round; }
+    .trail .t-done { fill:none; stroke:#0f6b45; stroke-width:9; stroke-dasharray:.1 17; stroke-linecap:round; }  /* 2026-12-30 rahbar: tekis chiziq o'rniga nuqtalar */
     .node-row { position:relative; height:118px; }
     .node-row > * { position:absolute; left:var(--x); transform:translateX(-50%); }
     .node { top:6px; width:76px; height:76px; border-radius:50%; border:0; cursor:pointer; position:absolute; isolation:isolate; overflow:visible;
@@ -3114,32 +3116,55 @@ function kunKarta() {
     ${q("", H.daq >= 5, "⏱️", "5 daqiqa o'qing", H.daq >= 5 ? "Bajarildi" : H.daq + " / 5 daqiqa")}
     <button class="kv-es" id="kvEs">⏰ ${E && E.on && !sinx.kim() ? "Eslatma uchun Telegram'ni ulang" : E && E.on ? `Eslatma: har kuni ${String(E.soat).padStart(2, "0")}:00` : "Eslatmani yoqish"}</button></div>`;
 }
+function joriyDaraja() {  // o'quvchi to'xtagan daraja: 0 — fonetika, 1 — A1 ...
+  const bor = k => LESSONS.slice(BOSQICHLAR[k + 1].from, BOSQICHLAR[k + 1].to).filter(l => store.get("lesson" + l.n, null)).length;
+  let dl = 0; if (store.get("yonalish", "") !== "fonetika") { dl = 1; for (let k = 3; k > 1; k--) if (bor(k)) { dl = k; break; } if (dl === 1 && !bor(1) && LESSONS.slice(0, PRE_N).some(l => store.get("lesson" + l.n, null)) && !LESSONS.slice(0, PRE_N).every(l => store.get("lesson" + l.n, null))) dl = 0; }
+  return dl;
+}
 function kunKartaUlash() {
   const $k = id => $.querySelector(id), m = $k("#kvMini"), d = $k("#kvDars"), e = $k("#kvEs");
   if (m) m.onclick = miniMashq; if (e) e.onclick = eslatOyna;
   if (d) d.onclick = () => {  // o'quvchi to'xtagan daraja sahifasiga
-    const bor = k => LESSONS.slice(BOSQICHLAR[k + 1].from, BOSQICHLAR[k + 1].to).filter(l => store.get("lesson" + l.n, null)).length;
-    let dl = 0; if (store.get("yonalish", "") !== "fonetika") { dl = 1; for (let k = 3; k > 1; k--) if (bor(k)) { dl = k; break; } if (dl === 1 && !bor(1) && LESSONS.slice(0, PRE_N).some(l => store.get("lesson" + l.n, null)) && !LESSONS.slice(0, PRE_N).every(l => store.get("lesson" + l.n, null))) dl = 0; }
+    const dl = joriyDaraja();
     if (dl >= 1 && !OCHIQ_DARAJA.includes(dl) && !pullikOchiq()) return tolovOyna();
     level = dl; stage = null; bolim = null; render(); window.scrollTo(0, 0);
   };
 }
-// --- Guruhlar bellashuvi (2026-12-30): server /guruh dan; guruhga Telegram bot havolasi orqali qo'shiladi. A'zo bo'lmaganga karta chiqmaydi
-const ligaXot = () => { try { const x = JSON.parse(localStorage.getItem("alif__liga")); return x && x.id === tgId() ? x : null; } catch { return null; } };  // "__" — sinxronlanmaydi
+// --- Faollik reytingi (2026-12-30, rahbar): guruhsiz, umumiy, 3 xil — davrdosh (vaqt), darajadosh (ball), umumiy (ball). Server /reyting. Faqat rozilik berganlar ko'rinadi
+const ligaXot = () => { try { const x = JSON.parse(localStorage.getItem("alif__liga")); return x && x.id === tgId() && x.L && x.L.umumiy ? x.L : null; } catch { return null; } };  // "__" — sinxronlanmaydi
+const LIGA_T = [["davr", "⏱️", "Davrdosh", "Bu hafta eng ko'p vaqt o'qiganlar"], ["daraja", "🎓", "Darajadosh", ""], ["umumiy", "🌍", "Umumiy", "Hamma o'quvchilar, ball bo'yicha"]];
+let ligaTur = "davr";
 function ligaKarta() {
-  const X = ligaXot(), L = X && X.L; if (!L || !L.guruh) return "";
-  const e = t => String(t).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";"), G = L.guruh, qoldi = 7 - (new Date(Date.now() + 300 * 6e4).getUTCDay() + 6) % 7;
-  const q = x => `<div class="liga-q${x.men ? " men" : ""}"><span class="liga-o">${["🥇", "🥈", "🥉"][x.o - 1] || x.o}</span><span class="kv-m"><b>${e(x.nom)}</b><small>${x.faol} / ${x.n} kishi shug'ullandi</small></span><span class="liga-b">${x.ball}</span></div>`;
-  return `<div class="ser-karta kv liga-k"><div class="ser-bosh"><div><b>🏆 Guruhlar bellashuvi</b><small>${qoldi === 1 ? "Bugun oxirgi kun" : "Hafta tugashiga " + qoldi + " kun"} · bir kishiga o'rtacha ball</small></div></div>
-    ${G.kerak ? `<p class="liga-i">«${e(G.nom)}» bellashuvga kirishi uchun yana ${G.kerak} kishi qo'shilishi kerak.</p>` : ""}${L.jadval.map(q).join("")}
-    <p class="liga-i">Siz bu hafta: <b>${L.men.kun} kun, ${L.men.ball} ball</b><br>Shug'ullangan kun 10 ball, har daqiqa 1 ball. Kuniga ko'pi 20.</p></div>`;
+  if (!SERVER) return "";
+  const e = t => String(t).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";"), L = ligaXot(), ul = !!sinx.kim(), qoldi = 7 - (new Date(Date.now() + 300 * 6e4).getUTCDay() + 6) % 7;
+  const bosh = m => `<div class="ser-karta kv liga-k"><div class="ser-bosh"><div><b>🏆 Faollik reytingi</b><small>${m}</small></div></div>`;
+  if (!ul || (L && !L.men.on)) return bosh("Kim ko'proq o'qiyapti?") + `<p class="liga-i">Uch xil o'rin: eng ko'p vaqt o'qiganlar, o'z darajangizdagilar va hamma orasida.</p>
+    <p class="liga-i">Qatnashsangiz, boshqalar ismingizni (familiyaning faqat bosh harfi), darajangizni va shu haftalik natijangizni ko'radi. Istalgan payt chiqishingiz mumkin.</p>
+    <button class="main liga-ha" data-lq="${ul ? 1 : "ula"}">${ul ? "Qatnashaman" : "✈️ Telegram'ni ulab, qatnashish"}</button></div>`;
+  if (!L) return "";
+  const R = L[ligaTur], T = LIGA_T.find(x => x[0] === ligaTur), vaqt = ligaTur === "davr", lv = (DARAJALAR[L.men.lv] || DARAJALAR[0]).code;
+  const dk = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + " soat" + (m % 60 ? " " + m % 60 + " daq" : "") : m + " daq"; }, q = v => vaqt ? dk(v) : v + " ball", farq = v => vaqt && v < 60 ? "1 daqiqadan kam" : q(v);
+  let old = 0; const qator = R.L.map(x => { const uz = old && x.p > old + 1 ? `<div class="liga-uz" aria-hidden="true">• • •</div>` : ""; old = x.p;
+    return uz + `<div class="liga-q${x.men ? " men" : ""}"><span class="liga-o">${["🥇", "🥈", "🥉"][x.o - 1] || x.o}</span><span class="kv-m"><b>${x.men ? "Siz" : e(x.ism)}</b>${ligaTur === "daraja" ? "" : `<small>${(DARAJALAR[x.lv] || DARAJALAR[0]).code}</small>`}</span><span class="liga-b">${q(x.q)}</span></div>`; }).join("");
+  const holat = !R.orin ? "Bu hafta hali o'qimadingiz. Bitta mashq qilsangiz, ro'yxatga kirasiz." : R.n === 1 ? "Hozircha ro'yxatda faqat siz bor." :
+    `<b>${R.orin}-o'rindasiz</b> (${R.n} kishidan).${R.old ? R.old.f ? ` ${e(R.old.ism)} sizdan ${farq(R.old.f)} oldinda.` : ` ${e(R.old.ism)} bilan tengsiz.` : ""}${R.ort && R.ort.f ? ` Siz ${e(R.ort.ism)}dan ${farq(R.ort.f)} oldindasiz.` : ""}`;
+  return bosh(qoldi === 1 ? "Bugun oxirgi kun" : "Hafta tugashiga " + qoldi + " kun") + `<div class="liga-t" role="group" aria-label="Reyting turi">${LIGA_T.map(([k, ic, n]) => `<button data-lt="${k}" aria-pressed="${k === ligaTur}"><span aria-hidden="true">${ic}</span>${n}</button>`).join("")}</div>
+    <p class="liga-i">${ligaTur === "daraja" ? lv + " darajasidagilar, ball bo'yicha" : T[3]}</p>${qator}<p class="liga-i">${holat}</p>
+    <p class="liga-i liga-kich">${vaqt ? "Bir kunda ko'pi bilan 4 soat hisoblanadi." : "O'qigan kuningiz 10 ball, har daqiqa 1 ball. Kuniga ko'pi 20."} <button class="liga-ch" data-lq="0">Reytingdan chiqish</button></p></div>`;
 }
+const ligaChiz = () => { const b = document.getElementById("lgBox"); if (b) b.innerHTML = ligaKarta(); };
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("#lgBox [data-lt], #lgBox [data-lq]"); if (!b) return;
+  if (b.dataset.lt) { ligaTur = b.dataset.lt; ligaChiz(); const y = document.querySelector(`#lgBox [data-lt="${ligaTur}"]`); if (y) y.focus({ preventScroll: true }); return; }
+  b.disabled = true; if (b.dataset.lq === "ula") return sinx.ula(b);
+  ligaYangila(+b.dataset.lq).then(ok => { if (ok) return; b.disabled = false; b.textContent = "Internet yo'q. Qayta urinish"; });
+});
 let ligaT = 0;
-async function ligaYangila() {  // bosh sahifa ochilganda, ko'pi bilan daqiqada bir marta
-  const k = sinx.kim(); if (!SERVER || !k || Date.now() - ligaT < 6e4) return; ligaT = Date.now();
-  try { const r = await fetch(SERVER + "/guruh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(k) }); if (!r.ok) return;
-    const L = await r.json(); localStorage.setItem("alif__liga", JSON.stringify({ id: tgId(), L: L && L.guruh && Array.isArray(L.jadval) && L.men ? L : null }));
-    const b = document.getElementById("lgBox"); if (b) b.innerHTML = ligaKarta(); } catch {}
+async function ligaYangila(on) {  // bosh sahifa ochilganda, ko'pi bilan daqiqada bir marta; on: 1/0 — qatnashish/chiqish (darrov)
+  const k = sinx.kim(); if (!SERVER || !k || (on == null && Date.now() - ligaT < 6e4)) return false; ligaT = Date.now();
+  try { const r = await fetch(SERVER + "/reyting", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...k, lv: joriyDaraja(), ...(on == null ? {} : { on }) }) }); if (!r.ok) return false;
+    const L = await r.json(); if (!L || !L.men || !L.umumiy) return false;
+    localStorage.setItem("alif__liga", JSON.stringify({ id: tgId(), L })); ligaChiz(); return true; } catch { return false; }
 }
 function kunYopTekshir() {  // bosh sahifada: uchala vazifa bajarilgan bo'lsa — kuniga bir marta tabrik oynasi
   const H = kunVHolat(); if (H.n < 3 || H.yop || mode !== "home" || document.querySelector(".muz-oyna,.qol-ov,.noma-oyna,.pmodal")) return;
@@ -3868,7 +3893,7 @@ let bolim = null;
 // Nahv va insho mavzulari — metodistning "Ustozlar o'quv dasturi" (artifact, 2026-10-31 oxirgi nusxa)
 const NAHV_LV = { 1: [["المذكر والمؤنث","Muzakkar va muannas"],["ياء النسبة","Nisba yosi"],["الضمائر المنفصلة","Alohida olmoshlar"],["الضمائر المتصلة","Qo'shimcha olmoshlar"],["أسماء الإشارة","Ko'rsatish olmoshlari"],["تصريف الأفعال","5 ta fe'lning tuslanishi"],["الجمع","Ko'plik"],["جمع المؤنث السالم","Muannas to'g'ri ko'plik"],["جمع المذكر السالم","Muzakkar to'g'ri ko'plik"],["المثنى","Ikkilik"],["النكرة والمعرفة","Noaniq va aniq ot"],["الإضافة","Izofa"],["أنواع الإضافة","Izofa turlari"],["أنواع الجملة","Gap turlari"],["المبتدأ والخبر","Mubtado va xabar"],["ليس في الجملة","Gapda ليس"],["الفعل والفاعل","Fe'l va foil"],["الفاعل","Foil"],["الأعداد الترتيبية","Tartib sonlar"],["حروف الجر","Jor harflari"],["حروف العطف (و، فـ، ثم)","Bog'lovchi harflar"],["الأعداد (٢٠–٩٠)","Sanoq sonlar 20–90"],["أدوات الاستفهام (ما، من، هل)","So'roq so'zlari"],["العدد والمعدود (١–١٠)","Son va sanalmish (1–10)"],["الصفة والموصوف","Sifat va sifatlanmish"],["فعل الأمر من المضارع","Muzoredan buyruq fe'li"],["الفعل الماضي","O'tgan zamon fe'li"],["أنْ + المضارع (أريد أن، يجب أن)","«أنْ» + hozirgi zamon fe'li"],["لا النافية والناهية","لا bilan inkor va taqiq"],["المضارع والمستقبل","Hozirgi va kelasi zamon"],["لكنّ","لكنّ bog'lovchisi"],["إسناد المضارع إلى الضمائر","Ko'plikda tuslash (هم)"],["الألوان","Ranglar (muzakkar va muannas)"]], 2: [["الكلام وأقسامه","Kalom va uning qismlari"],["المعرب والمبني","Mu'rab va mabniy"],["الحركات الأساسية والإعراب","Asosiy harakatlar va e'rob"],["إعراب المثنى والجموع","Ikkilik va ko'pliklar e'robi"],["الأسماء الخمسة","Besh ism"],["إسناد الأفعال إلى الضمائر","Fe'llarni olmoshlarga tuslash"],["نواصب المضارع وجوازمه","Muzoreni nasb va jazm qiluvchilar"],["الأفعال الخمسة","Besh fe'l"],["أدوات النفي (ما، لم، لن، ليس، لا)","Inkor so'zlari"],["الماضي المستمر (كان + مضارع)","Davomli o'tgan zamon"],["الفاعل ونائب الفاعل","Foil va noib foil"],["أنواع الخبر وحركات الجملة الاسمية","Xabar turlari va ismiy gap harakatlari"],["كان وأخواتها","Kana va uning opa-singillari"],["إنّ وأخواتها","Inna va uning opa-singillari"],["لا النافية للجنس","Jinsni inkor qiluvchi لا"],["المفعول به","Maf'ul bih (to'ldiruvchi)"],["التاء المربوطة","Ta marbuta (ة)"],["المفعول المطلق","Maf'ul mutlaq"],["المفعول فيه (ظرف الزمان والمكان)","Maf'ul fih (zamon va makon zarfi)"],["المفعول لأجله","Maf'ul li-ajlih (sabab)"],["الحال","Hol"],["الاستثناء بـ«إلّا»","«إلّا» bilan istisno"],["المنادى","Munodo (chaqiruv)"],["الصفة والموصوف","Sifat va mavsuf"],["المخفوضات: حرف الجر والإضافة","Majrurlar: jor harfi va izofa"],["الاسم الموصول","Nisbiy olmoshlar"],["التفضيل","Qiyoslash (tafzil)"],["الشرط","Shart"],["أساليب السؤال","So'roq uslublari"],["الاسم المقصور","Maqsur ism"],["الاسم المنقوص","Manqus ism"]], 3: [["الهمزة المتطرفة",""],["حروف تُلفظ ولا تُكتب",""],["حالات الخبر في الجملة الاسمية",""],["توسيع الجمل",""],["الهمزة المتوسطة",""],["الأحرف المشبهة بالفعل",""],["روابط التعليل",""],["حالات استثنائية في الهمزة المتوسطة",""],["الأفعال الناقصة (كان وأخواتها)",""],["أدوات المقارنة",""],["الألف اللينة المتطرفة في الأفعال",""],["الأفعال الخمسة",""],["الألف اللينة المتطرفة في الأسماء",""],["نصب الفعل المضارع",""],["المصدر المؤوّل",""],["روابط التوكيد",""],["الفرق بين النون والتنوين",""],["جزم الفعل المضارع",""],["حذف الألف من أسماء الاستفهام",""],["همزتا الوصل والقطع",""],["الهمزة الممدودة في أول الكلمة ووسطها",""]] };
 // 2026-11-25 (rahbar): Sarf nahvdan ajratildi — A2 dan boshlanadi, A2/B1/B2 da butun sarf o'tiladi; nahv C1 gacha davom etadi
-const SARF_LV = { 2: [["الميزان الصرفي والجذر","Sarf mezoni va o'zak"],["الفعل الصحيح والمعتل","Sog'lom va illatli fe'l"],["فعل الأمر","Buyruq fe'li"],["أبواب الفعل الثلاثي","Uch harfli fe'l bablari"],["المجرد والمزيد","Mujarrad va mazid fe'l"],["مصدر الفعل الثلاثي","Uch harfli fe'l masdari"],["جمع التكسير وأوزانه","Siniq ko'plik va vaznlari"],["الاسم الممدود","Mamdud ism"]], 3: [["أنواع الفعل الصحيح","Sog'lom fe'l turlari"],["مفهوم الجذر، أوزان الفعل الثلاثي","O'zak va uch harfli fe'l vaznlari"],["الفعل المعتل","Illatli fe'l"],["اسم الفاعل واسم المفعول من الثلاثي","Ismi foil va ismi maf'ul"],["الوزنان فعّل وفاعل","فَعَّلَ va فَاعَلَ vaznlari"],["الوزنان أفعل وتفعّل","أَفْعَلَ va تَفَعَّلَ vaznlari"],["الوزنان انفعل وتفاعل","اِنْفَعَلَ va تَفَاعَلَ vaznlari"],["الوزنان افتعل واستفعل","اِفْتَعَلَ va اِسْتَفْعَلَ vaznlari"],["الوزن فعلل","فَعْلَلَ vazni"],["الوزنان افعلّ ويفعلّ","اِفْعَلَّ vazni"],["اسما الزمان والمكان","Payt va o'rin otlari"],["الفعل الثلاثي المبني للمجهول","Majhul fe'l"],["أوزان الثلاثي الصحيح والمزيد","Sog'lom va orttirma vaznlar"],["الفعل المعتل الثلاثي المبني للمجهول","Illatli fe'lning majhuli"],["اسم الآلة","Asbob oti"]], 4: [["مصدر الفعل غير الثلاثي","To'rt va undan ortiq harfli fe'l masdari"],["المصدر الميمي","Mimli masdar"],["مصدر المرة والهيئة","Bir marta va holat masdari"],["المصدر الصناعي","Sun'iy masdar"],["اسم الفاعل واسم المفعول من غير الثلاثي","Orttirma fe'ldan foil va maf'ul"],["الصفة المشبهة","Sifati mushabbaha"],["صيغ المبالغة","Mubolag'a shakllari"],["اسم التفضيل: صياغته","Tafzil otining yasalishi"],["الفعل المضعف","Muza''af fe'l"],["الفعل المهموز","Mahmuz fe'l"],["الفعل اللفيف","Lafif fe'l"],["الإعلال والإبدال","I'lol va ibdol"],["الإدغام","Idg'om"],["التصغير","Kichraytirish (tasg'ir)"],["النسب","Nisba yasash"],["الأفعال الجامدة","Turlanmaydigan fe'llar (نِعْمَ، بِئْسَ، عَسَى)"],["صيغتا التعجب","Hayrat shakllari"]] };
+const SARF_LV = { 2: [["الميزان الصرفي والجذر","Sarf mezoni va o'zak"],["المجرد والمزيد، والفعل الصحيح","Mujarrad va mazid, sog'lom fe'l turlari"],["أقسام الفعل المعتل","Illatli fe'l turlari"],["فعل الأمر","Buyruq fe'li"],["أبواب الفعل الثلاثي","Uch harfli fe'l bablari"],["مصدر الفعل الثلاثي","Uch harfli fe'l masdari"],["جمع التكسير وأوزانه","Siniq ko'plik va vaznlari"],["الاسم الممدود","Mamdud ism"]], 3: [["أنواع الفعل الصحيح","Sog'lom fe'l turlari"],["مفهوم الجذر، أوزان الفعل الثلاثي","O'zak va uch harfli fe'l vaznlari"],["الفعل المعتل","Illatli fe'l"],["اسم الفاعل واسم المفعول من الثلاثي","Ismi foil va ismi maf'ul"],["الوزنان فعّل وفاعل","فَعَّلَ va فَاعَلَ vaznlari"],["الوزنان أفعل وتفعّل","أَفْعَلَ va تَفَعَّلَ vaznlari"],["الوزنان انفعل وتفاعل","اِنْفَعَلَ va تَفَاعَلَ vaznlari"],["الوزنان افتعل واستفعل","اِفْتَعَلَ va اِسْتَفْعَلَ vaznlari"],["الوزن فعلل","فَعْلَلَ vazni"],["الوزنان افعلّ ويفعلّ","اِفْعَلَّ vazni"],["اسما الزمان والمكان","Payt va o'rin otlari"],["الفعل الثلاثي المبني للمجهول","Majhul fe'l"],["أوزان الثلاثي الصحيح والمزيد","Sog'lom va orttirma vaznlar"],["الفعل المعتل الثلاثي المبني للمجهول","Illatli fe'lning majhuli"],["اسم الآلة","Asbob oti"]], 4: [["مصدر الفعل غير الثلاثي","To'rt va undan ortiq harfli fe'l masdari"],["المصدر الميمي","Mimli masdar"],["مصدر المرة والهيئة","Bir marta va holat masdari"],["المصدر الصناعي","Sun'iy masdar"],["اسم الفاعل واسم المفعول من غير الثلاثي","Orttirma fe'ldan foil va maf'ul"],["الصفة المشبهة","Sifati mushabbaha"],["صيغ المبالغة","Mubolag'a shakllari"],["اسم التفضيل: صياغته","Tafzil otining yasalishi"],["الفعل المضعف","Muza''af fe'l"],["الفعل المهموز","Mahmuz fe'l"],["الفعل اللفيف","Lafif fe'l"],["الإعلال والإبدال","I'lol va ibdol"],["الإدغام","Idg'om"],["التصغير","Kichraytirish (tasg'ir)"],["النسب","Nisba yasash"],["الأفعال الجامدة","Turlanmaydigan fe'llar (نِعْمَ، بِئْسَ، عَسَى)"],["صيغتا التعجب","Hayrat shakllari"]] };
 const INSHO_ALL = [["A1 · Shaxsiy ma'lumotlar anketasi",""],["A1 · Mashhur shaxs haqida",""],["A1 · Bir kishining kasbi haqida",""],["A1 · O'quv rejasini tuzish",""],["A1 · O'qishim haqida",""],["A1 · Uchrashuvlar jadvali",""],["A1 · Yurtingizdagi transport haqida",""],["A1 · Oilam haqida",""],["A1 · Katta oilam (qarindoshlarim)",""],["A1 · Arab oilasi",""],["A1 · Do'stimni tasvirlash",""],["A1 · Uyim haqida",""],["A1 · Xonamni tasvirlash",""],["A1 · An'anaviy o'zbek uyi",""],["A1 · Do'stga maktub: mahallam va atrofim",""],["A1 · Kundalik ishlarim haqida",""],["A1 · Bir kishining yomon odatlari haqida",""],["A1 · Istibona: kundalik odatlarim",""],["A1 · Kundalik daftar: ertaga nima qilaman?",""],["A1 · Dunyo taomlari",""],["A1 · Dunyo nonushtalari",""],["A1 · Ramazondagi bir kunim",""],["A1 · Ovqatlanish odatlarim va do'stimniki",""],["A1 · Dunyo xalq kiyimlari",""],["A1 · Dunyo odamlarining sifatlari",""],["A1 · Bir tanishim: ishi va kiyimi",""],["A1 · Ustozim va ikki tanishim",""],["A2 · Eskimoslar hayoti",""],["A2 · Shahrimning ob-havosi",""],["A2 · Bir davlatning fasllari",""],["A2 · Ob-havo ma'lumoti (nashra)",""],["A2 · Sevimli faslim va mashg'ulotlarim",""],["A2 · Yurtimdagi qadimiy obida",""],["A2 · Uyimga yo'l (xarita)",""],["A2 · Men borgan shahar",""],["A2 · Mening yurtim",""],["A2 · Sevimli mashg'ulotim",""],["A2 · Bo'sh vaqtim",""],["A2 · Bozorda bir kun",""],["A2 · Bozordagi chegirmalar",""],["A2 · Seyyor sotuvchi",""],["A2 · Ishlatilgan buyumlar: ha yoki yo'q",""],["A2 · E'lon yozish",""],["A2 · Yashashni istagan joyim",""],["A2 · Uyimdagi ta'mirlash",""],["A2 · Uyimdagi tartib-qoidalar",""],["A2 · Qo'shnilarim",""],["A2 · Ozodaligim va ko'rkamligim",""],["A2 · Kunlik ovqatlanishim",""],["A2 · Bemorni ko'rgani borish",""],["A2 · Bemorga maslahat",""],["A2 · Mashhur sportchi",""],["A2 · Sport va uning foydasi",""],["A2 · Bayramdagi taom",""],["A2 · Bir davlatning taomlari",""],["A2 · Mehmonni qayerga chaqiramiz: uygami, restoranga?",""],["A2 · Do'stlar bilan sayohat",""],["A2 · Kelgusi sayohatim rejasi",""],["A2 · Yurtimdagi transport",""],["A2 · Mehmonxonada",""],["A2 · Safar tajribam",""]];
 const INSHO_LV = { 1: INSHO_ALL.filter(x => x[0].startsWith('A1')), 2: INSHO_ALL.filter(x => x[0].startsWith('A2')), 3: [["B1 · Tarjimai hol: muvaffaqiyatga erishgan shaxs haqida",""],["B1 · Kundalik: bir haftalik ish hayotim",""],["B1 · Jumlalarni kengaytirish: muqobil tibbiyot",""],["B1 · Sabab va oqibat: urf-odatlar nega saqlanadi",""],["B1 · Solishtirish: shahar kecha va bugun",""],["B1 · Matnni qisqartirish: hayotimizni o'zgartirgan ixtirolar",""],["B1 · Dalilli insho: zamonaviy oilada munosabatlar",""],["B1 · Qayta ifodalash: o'qishdan keyin nima qilish kerak",""],["B1 · Mehmondorchilik odobi haqida",""],["B1 · Xotiralar: o'tmishdagi bir kunim",""]] };
 // Nahv mavzusi o'tilganda ochiladigan "kuch": o'quvchi endi nimani qila oladi (bolimMavzu(1, lv) tartibida)
@@ -22811,16 +22836,17 @@ document.addEventListener("click", e => {
 // dars yo'li: ustoz joriy dars yonida; oldingi joyi saqlangan bo'lsa — yurib keladi
 let ustozT = null;
 function ustozYol() {
-  clearInterval(ustozT); const map = $.querySelector(".map"), cur = map && $.querySelector(".node.cur");
+  clearInterval(ustozT); const map = $.querySelector(".map"), cur = map && (map.querySelector(".node.cur") || [...map.querySelectorAll(".node.won")].pop() || map.querySelector(".node"));  // hammasi tugagan bo'lsa — oxirgi dars yonida
   if (!map || !cur) return;
+  const nm = n => +(n.dataset.k ?? n.dataset.j), jn = nm(cur);  // darslarda data-k, bo'lim mavzularida data-j
   const k = ustozTanlangan(), joy = n => { const r = n.closest(".node-row"), x = parseFloat(r.style.getPropertyValue("--x")), w = map.clientWidth;
     const px = x / 100 * w + (x >= 50 ? 46 : -106); return [Math.max(4, Math.min(w - 64, px)), r.offsetTop + r.offsetHeight / 2 - 60]; };
   const u = document.createElement("div"); u.className = "ust"; u.innerHTML = `<div class="uf ${USTOZLAR[k][5] ? "spr" : ""}">${ustozSvg(k)}</div><div class="ut-gap"></div>`;
-  const key = "ustozJoy" + (bolim != null && level ? `b${level}-${bolim}` : stage), old = store.get(key, null), oldN = old != null && map.querySelector(`.node[data-k="${old}"]`), [x, y] = joy(cur);
-  const qoy = ([a, b]) => { u.style.left = a + "px"; u.style.top = b + "px"; };
-  qoy(oldN && old !== +cur.dataset.k ? joy(oldN) : [x, y]); map.appendChild(u);
-  if (oldN && old !== +cur.dataset.k) { u.classList.add("yur"); u.dataset.yon = joy(oldN)[0] > x ? "-1" : "1"; setTimeout(() => qoy([x, y]), 400); setTimeout(() => u.classList.remove("yur"), 2400); }
-  if (old !== +cur.dataset.k) store.set(key, +cur.dataset.k);
+  const key = "ustozJoy" + (bolim != null && level ? `b${level}-${bolim}` : stage), old = store.get(key, null), oldN = old != null && [...map.querySelectorAll(".node")].find(n => nm(n) === old), [x, y] = joy(cur);
+  const qoy = ([a, b]) => { u.style.left = a + "px"; u.style.top = b + "px"; const g = u.querySelector(".ut-gap"), l = a - 60; g.style.marginLeft = Math.max(6, Math.min(map.clientWidth - 186, l)) - l + "px"; };  // gap pufagi chetda kesilmasin
+  qoy(oldN && old !== jn ? joy(oldN) : [x, y]); map.appendChild(u);
+  if (oldN && old !== jn) { u.classList.add("yur"); u.dataset.yon = joy(oldN)[0] > x ? "-1" : "1"; setTimeout(() => qoy([x, y]), 400); setTimeout(() => u.classList.remove("yur"), 2400); }
+  if (old !== jn) store.set(key, jn);
   const gap = u.querySelector(".ut-gap"), ayt = () => { if (!u.isConnected) return clearInterval(ustozT); gap.textContent = nasihat(); gap.classList.add("on"); setTimeout(() => gap.classList.remove("on"), 4500); };
   setTimeout(ayt, 2600); ustozT = setInterval(ayt, 11000); u.onclick = ayt;
 }
@@ -22898,6 +22924,7 @@ function bolimScreen() {
     if (bolim === 5) return DIALOG[level] && DIALOG[level][+b.dataset.j] ? lingDars(level, +b.dataset.j) : muhodasaDars(level, +b.dataset.j);
     if (bolim === 4) return tarkibDars(level, +b.dataset.j);
     if (bolim === 2 && INSHO_DARS[level] && INSHO_DARS[level][+b.dataset.j]) return inshoDars(level, +b.dataset.j);
+    if (bolim === 6 && VIDEO_SARF[level] && VIDEO_SARF[level][+b.dataset.j]) return sarfVideo(+b.dataset.j, level);
     if (bolim === 1 && (level === 1 || level === 2) && vL(level)[+b.dataset.j]) return videoDars(+b.dataset.j, level);  // A1 nahv: montajor videolari mavzu tartibida
     const f = document.createElement("div"); f.className = "fb ok";
     const kk = bolim === 1 && NAHV_KUCH[level] && NAHV_KUCH[level][+b.dataset.j];
@@ -29524,12 +29551,70 @@ var VIDEO_DARSLAR = [
   ["zihoBHgwUPk", "Ranglar", "الأَلْوانُ", ""],
 ];
 // A1 nahv yo'nalishidagi j-mavzu videosi; ko'rilgach mavzu o'tilgan hisoblanadi (keyingisi ochiladi)
+// 2026-12-30: Sarf videolari — VIDEO_SARF[daraja][mavzu tartibi (SARF_LV, 0 dan)] = [YouTube ID, nom, izoh]
+const VIDEO_SARF = { 2: {
+  0: ["qM_UNkRnPDc", "Sarf mezoni", "الْمِيزَانُ الصَّرْفِيُّ"],
+  1: ["Br42fcpZp8A", "Mujarrad va mazid", "الْمُجَرَّدُ وَالْمَزِيدُ"],
+  2: ["wmvi5zYFiI4", "Illatli fe'l turlari", "الْفِعْلُ الْمُعْتَلُّ"],
+} };
+// Sarf testlari (metodist, 2026-12-30): TEST_SARF[daraja][mavzu] = [savol, to'g'ri, [noto'g'rilar]]
+const TEST_SARF = { 2: {
+  0: [
+    ["Sarfda so'zlar qaysi so'zning tarozisiga qo'yib o'lchanadi?","فَعَلَ",["كَتَبَ","جَلَسَ","شَرِبَ"]],
+    ["كَتَبَ so'zidagi ت harfi tarozida qaysi harfning o'rniga tushadi?","ع",["ف","ل","ا"]],
+    ["جَلَسَ so'zining qaysi harfi tarozidagi ل harfining o'rniga tushadi?","س",["ل","ج","ا"]],
+    ["شَرِبَ so'zining vazni qaysi?","فَعِلَ",["فَعَلَ","فَاعِل","فَعُلَ"]],
+    ["Qaysi so'z فَعَلَ vaznida?","ذَهَبَ",["شَرِبَ","كَاتِب","جَالِس"]],
+    ["ذَهَبَ so'zini فَاعِل qolipiga solsak, qaysi so'z chiqadi?","ذَاهِب",["ذَهَاب","ذَهِبَ","ذَاهَبَ"]],
+    ["Qaysi so'z فَاعِل vaznida?","سَامِع",["سَمِعَ","مَكْتَب","شَرِبَ"]],
+    ["كَتَبَ so'zini فَاعِل qolipiga solsak, qaysi so'z chiqadi?","كَاتِب",["كَتَبَ","مَكْتَب","مَكْتُوب"]],
+  ],
+  1: [
+    ["Mujarrad so'z qanday so'z?","Barcha harflari asl",["Ichida qo'shimcha harf bor","Ichida kasal harf bor","Ichida hamza bor"]],
+    ["كَاتِب so'zida qaysi harf qo'shimcha?","ا",["ك","ت","ب"]],
+    ["مَكْتُوب so'zida qaysi harflar qo'shimcha?","م va و",["م va ك","ت va و","ك va ب"]],
+    ["Qaysi so'zda qo'shimcha harf bor?","جَالِس",["جَلَسَ","سَأَلَ","مَرَّ"]],
+    ["Qaysi fe'l سَالِم (sop-sog'lom)?","ذَهَبَ",["أَخَذَ","مَرَّ","قَرَأَ"]],
+    ["عَدَّ fe'li qaysi turga kiradi?","مُضَعَّف",["مَهْمُوز","سَالِم","مُعْتَلّ"]],
+    ["Qaysi fe'l مَهْمُوز?","سَأَلَ",["شَرِبَ","عَدَّ","كَتَبَ"]],
+    ["Qaysi qatorda ikkala fe'l ham سَالِم emas?","مَرَّ va أَكَلَ",["كَتَبَ va جَلَسَ","ذَهَبَ va أَخَذَ","شَرِبَ va عَدَّ"]],
+  ],
+  2: [
+    ["مِثَال fe'lida qaysi harf kasal bo'ladi?","Birinchi harfi",["O'rtadagi harfi","Oxirgi harfi","Ikkita harfi"]],
+    ["قَالَ fe'li qaysi turga kiradi?","أَجْوَف",["مِثَال","نَاقِص","لَفِيف"]],
+    ["Qaysi fe'l مِثَال?","وَجَدَ",["بَاعَ","مَشَى","فَتَحَ"]],
+    ["Qaysi fe'l نَاقِص?","قَضَى",["زَارَ","وَقَفَ","سَأَلَ"]],
+    ["Qaysi fe'l sog'lom (sahih)?","فَتَحَ",["نَامَ","وَصَلَ","مَشَى"]],
+    ["Qaysi fe'lda tarozidagi ع o'rnida kasal harf turibdi?","زَارَ",["وَصَلَ","قَضَى","جَلَسَ"]],
+    ["وَفَى fe'li qaysi turga kiradi?","لَفِيف",["مِثَال","نَاقِص","أَجْوَف"]],
+    ["Qaysi qatorda tartib to'g'ri: avval مِثَال, keyin أَجْوَف, oxirida نَاقِص?","وَقَفَ، نَامَ، مَشَى",["نَامَ، وَقَفَ، مَشَى","وَقَفَ، مَشَى، نَامَ","مَشَى، نَامَ، وَقَفَ"]],
+  ],
+  3: [
+    ["«Biz yozyapmiz» arabchada qanday bo'ladi?","نَكْتُبُ",["أَكْتُبُ","تَكْتُبُ","يَكْتُبُ"]],
+    ["يَكْتُبُ dan buyruq fe'li yasashda ي o'rniga nima qo'yiladi?","Hamzatul vasl",["Hamzatul qat'","Sukunli mim","Shaddali lam"]],
+    ["جَلَسَ fe'lining buyrug'i qaysi?","اِجْلِسْ",["اُجْلُسْ","اِجْلَسْ","جَلِسْ"]],
+    ["أَخَذَ fe'lining buyrug'i qaysi?","خُذْ",["خَذْ","أَخِذْ","اِخِذْ"]],
+    ["وَقَفَ fe'lining buyrug'i qaysi?","قِفْ",["وَقِفْ","اِوْقِفْ","قُفْ"]],
+    ["عَدَّ fe'lining buyrug'i qaysi?","عُدَّ",["عُدْ","عَدَّ","عِدْ"]],
+    ["قُمْ buyrug'i qaysi fe'ldan olingan?","قَامَ",["نَامَ","وَقَفَ","مَرَّ"]],
+    ["مَشَى fe'lining buyrug'i qaysi?","اِمْشِ",["مَشِ","اِمْشَى","اُمْشُ"]],
+  ],
+} };
+function sarfVideo(i, lv) {
+  const [id, nom, izoh] = VIDEO_SARF[lv][i];
+  $.innerHTML = `<button class="back"><span>‹</span> Sarf</button><h2>${i + 1}-dars. ${nom}</h2>
+    <div class="video" style="padding:0;overflow:hidden"><iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <p class="ar" style="text-align:center;font-size:20px">${izoh}</p>
+    <button class="main" id="vTayyor" style="margin:16px 0 120px">Ko'rdim ✓</button>`;
+  $.querySelector(".back").onclick = () => render();
+  $.querySelector("#vTayyor").onclick = () => (TEST_SARF[lv] || {})[i] ? nahvTest(i, 0, 0, lv, 6) : (store.set(`bolim6-${lv}-${i}`, true), render());
+}
 function videoDars(i, lv = 1) {
   const [id, nom, izoh] = vL(lv)[i];
   $.innerHTML = `<button class="back"><span>‹</span> Nahv</button><h2>${i + 1}-dars. ${nom}</h2>
     <div class="video" style="padding:0;overflow:hidden"><iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
     <p class="ar" style="text-align:center;font-size:20px">${izoh}</p>
-    <button class="main" id="vTayyor">Ko'rdim ✓</button>`;
+    <button class="main" id="vTayyor" style="margin:16px 0 120px">Ko'rdim ✓</button>`;
   $.querySelector(".back").onclick = () => render();
   $.querySelector("#vTayyor").onclick = () => tL(lv)[i] ? nahvTest(i, 0, 0, lv) : (store.set(`bolim1-${lv}-${i}`, true), render());
 }
@@ -29570,28 +29655,28 @@ const NAHV_TEST = [
   [["«Ular» (erkaklar) arabcha?","هُمْ",["هُنَّ","هُوَ","هِيَ"]],["«Ular» (ayollar) arabcha?","هُنَّ",["هُمْ","هِيَ","نَحْنُ"]],["Muzoreni «ular» (erkaklar)ga tuslashda oxiriga nima qo'shiladi?","ـُونَ",["نَ (shaddasiz)","ـُوا","ـَتْ"]],["Muzoreni «ular» (ayollar)ga tuslashda oxiriga nima qo'shiladi?","نَ (shaddasiz)",["ـُونَ","ـُوا","ـِينَ"]],["يَكْتُبُ → «ular (erkaklar) yozadilar»?","يَكْتُبُونَ",["يَكْتُبْنَ","كَتَبُوا","تَكْتُبُونَ"]],["«Ular (ayollar) boradilar» arabcha?","يَذْهَبْنَ",["يَذْهَبُونَ","ذَهَبْنَ","ذَهَبُوا"]],["يَجْلِسُونَ tarjimasi?","Ular (erkaklar) o'tiradilar",["Ular o'tirdilar","U o'tiradi","Ular (ayollar) o'tirdilar"]],["يَقْرَأْنَ tarjimasi?","Ular (ayollar) o'qiydilar",["Ular (erkaklar) o'qiydilar","Ular o'qidilar","U o'qiydi"]],["O'tgan zamonda «ular» (erkaklar) uchun nima qo'shiladi?","و (ـُوا)",["ـُونَ","نَ","ـَتْ"]],["O'tgan zamonda «ular» (ayollar) uchun nima qo'shiladi?","نَ",["و","ـُونَ","ـَتْ"]],["«Ular (erkaklar) bordilar» arabcha?","ذَهَبُوا",["يَذْهَبُونَ","ذَهَبْنَ","ذَهَبَتْ"]],["«Ular (ayollar) yozdilar» arabcha?","كَتَبْنَ",["يَكْتُبْنَ","كَتَبُوا","كَتَبَتْ"]],["سَكَنَ → «ular (ayollar) yashadilar»?","سَكَنَّ",["سَكَنُوا","يَسْكُنَّ","سَكَنْتُ"]],["يَسْكُنُونَ va سَكَنُوا farqi?","Birinchisi hozirgi zamon (boshida ي), ikkinchisi o'tgan zamon",["Farqi yo'q","Birinchisi o'tgan zamon","Ikkalasi ham ayollar uchun"]],["Hozirgi zamonni o'tgan zamondan qanday ajratamiz?","Hozirgi zamon boshida ي bor",["O'tgan zamon boshida ي bor","Oxiridagi و bilan","Ajratib bo'lmaydi"]],["يَغْسِلُ → «ular (erkaklar) yuvyaptilar»?","يَغْسِلُونَ",["يَغْسِلْنَ","غَسَلُوا","تَغْسِلُونَ"]],["يَغْسِلْنَ tarjimasi?","Ular (ayollar) yuvyaptilar",["Ular (erkaklar) yuvyaptilar","Ular yuvdilar","U yuvdi"]],["كَتَبُوا tarjimasi?","Ular (erkaklar) yozdilar",["Ular yozadilar","Biz yozdik","U yozdi"]],["هُمْ ... (o'qiydilar) — bo'sh joyga?","يَقْرَؤُونَ",["يَقْرَأْنَ","قَرَأَتْ","أَقْرَأُ"]],["هُنَّ ... (bordilar) — bo'sh joyga?","ذَهَبْنَ",["ذَهَبُوا","يَذْهَبُونَ","ذَهَبَ"]]],  // 32-dars
   [["Ranglarning lug'atdagi shakli qaysi?","Muzakkar (erkak) shakli",["Muannas shakli","Ko'plik shakli","Ikkilik shakli"]], ["أَحْمَر ma'nosi?","Qizil",["Yashil","Sariq","Ko'k"]], ["أَخْضَر ma'nosi?","Yashil",["Qizil","Qora","Oq"]], ["أَصْفَر ma'nosi?","Sariq",["Ko'k","Yashil","Qora"]], ["أَزْرَق ma'nosi?","Ko'k",["Sariq","Qizil","Oq"]], ["أَسْوَد ma'nosi?","Qora",["Oq","Qizil","Yashil"]], ["أَبْيَض ma'nosi?","Oq",["Qora","Sariq","Ko'k"]], ["Rangning muannas shakli qanday yasaladi?","Boshidagi hamza olinadi, oxiriga madd va hamza (ـاء) qo'shiladi",["Oxiriga ة qo'shiladi","Boshiga ال qo'shiladi","O'zgarmaydi"]], ["أَبْيَض ning muannasi?","بَيْضاء",["أَبْيَضَة","بَيْضَة","أَبْيَضاء"]], ["أَسْوَد ning muannasi?","سَوْداء",["أَسْوَدَة","سُود","أَسْوَداء"]], ["أَحْمَر ning muannasi?","حَمْراء",["أَحْمَرَة","حُمْر","أَحْمَراء"]], ["أَزْرَق ning muannasi?","زَرْقاء",["أَزْرَقَة","زُرْق","أَزْرَقاء"]], ["أَخْضَر ning muannasi?","خَضْراء",["أَخْضَرَة","خُضْر","أَخْضَراء"]], ["«Oq ko'ylak» arabcha?","قَمِيصٌ أَبْيَضُ",["قَمِيصٌ بَيْضاءُ","أَبْيَضُ قَمِيصٌ","قَمِيصٌ أَبْيَضَةٌ"]], ["«Oq mashina» arabcha?","سَيّارَةٌ بَيْضاءُ",["سَيّارَةٌ أَبْيَضُ","بَيْضاءُ سَيّارَةٌ","سَيّارَةٌ أَبْيَضَةٌ"]], ["حَقِيبَةٌ ... (qora) — bo'sh joyga?","سَوْداءُ",["أَسْوَدُ","سُودٌ","أَسْوَدَةٌ"]], ["قَلَمٌ ... (qora) — bo'sh joyga?","أَسْوَدُ",["سَوْداءُ","سَوْدَةٌ","سُودٌ"]], ["وَرْدَةٌ حَمْراءُ tarjimasi?","Qizil gul",["Sariq gul","Oq gul","Qizil eshik"]], ["بابٌ أَخْضَرُ tarjimasi?","Yashil eshik",["Ko'k eshik","Yashil mashina","Sariq uy"]], ["Qaysi birikmada xato bor?","بَيْتٌ صَفْراءُ",["بَيْتٌ أَصْفَرُ","سَيّارَةٌ بَيْضاءُ","قَمِيصٌ أَبْيَضُ"]]],  // 33-dars (metodist, 2026-11-22)
 ];
-function nahvTest(i, q = 0, ball = 0, lv = 1) {
-  const T = tL(lv)[i], V = vL(lv);
+function nahvTest(i, q = 0, ball = 0, lv = 1, b = 1) {  // b: 1 — nahv, 6 — sarf
+  const T = b === 6 ? TEST_SARF[lv][i] : tL(lv)[i], V = b === 6 ? VIDEO_SARF[lv] : vL(lv), video = () => b === 6 ? sarfVideo(i, lv) : videoDars(i, lv);
   if (q === 0) XATOLAR = [];
   if (q >= T.length) {
-    const ok = ball / T.length >= .7, eski = store.get(`bolim1-${lv}-${i}`, null);
-    if (ok && !(eski && eski.ball / eski.n > ball / T.length)) store.set(`bolim1-${lv}-${i}`, { ball, n: T.length });
-    sendResult({ bolim: "Nahv", daraja: lv, lesson: `${i + 1}. ${V[i][1]}`, score: `${ball}/${T.length}`, xp: "", xatolar: XATOLAR.join(" | "), ozgarish: bolimFoiz(1, lv) });
+    const ok = ball / T.length >= .7, eski = store.get(`bolim${b}-${lv}-${i}`, null);
+    if (ok && !(eski && eski.ball / eski.n > ball / T.length)) store.set(`bolim${b}-${lv}-${i}`, { ball, n: T.length });
+    sendResult({ bolim: BOLIMLAR[b][1], daraja: lv, lesson: `${i + 1}. ${V[i][1]}`, score: `${ball}/${T.length}`, xp: "", xatolar: XATOLAR.join(" | "), ozgarish: bolimFoiz(b, lv) });
     $.innerHTML = `<h2>${ok ? "🎉 Barakalla!" : "Yana bir urinib ko'ring"}</h2><p style="text-align:center;font-size:20px">${ball} / ${T.length} to'g'ri</p>
       <button class="main" id="nt">${ok ? "Davom etish ➜" : "Videoni qayta ko'rish"}</button>${ok ? "" : `<button class="o" id="nq" style="display:block;margin:10px auto">Testni qayta topshirish</button>`}`;
-    $.querySelector("#nt").onclick = () => ok ? render() : videoDars(i, lv);
-    const nq = $.querySelector("#nq"); if (nq) nq.onclick = () => nahvTest(i, 0, 0, lv);
+    $.querySelector("#nt").onclick = () => ok ? render() : video();
+    const nq = $.querySelector("#nq"); if (nq) nq.onclick = () => nahvTest(i, 0, 0, lv, b);
     return;
   }
   const [s, to, xa] = T[q], { o, a } = opt(to, xa, s.length * 7 + q * 3 + i);  // javob o'rni aralash (A,B,C,D ketma-ket emas)
   $.innerHTML = `<button class="back"><span>‹</span> ${V[i][1]}</button><p style="color:#777;margin:4px 0">Test · ${q + 1} / ${T.length}</p><h2 style="font-size:20px">${s}</h2>
     <div style="display:grid;gap:10px">${o.map((x, k) => `<button class="o${/[؀-ۿ]/.test(x) ? " ar" : ""}" data-k="${k}" style="font-size:${/[؀-ۿ]/.test(x) ? 24 : 17}px">${x}</button>`).join("")}</div>`;
-  $.querySelector(".back").onclick = () => videoDars(i, lv);
-  $.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-    const k = +b.dataset.k, yes = k === a;
+  $.querySelector(".back").onclick = video;
+  $.querySelectorAll("[data-k]").forEach(t => t.onclick = () => {
+    const k = +t.dataset.k, yes = k === a;
     $.querySelectorAll("[data-k]").forEach(x => { x.disabled = true; if (+x.dataset.k === a) x.style.background = "#c8f0d0"; });
-    if (!yes) { b.style.background = "#f6c9c9"; XATOLAR.push(s); }
-    setTimeout(() => nahvTest(i, q + 1, ball + (yes ? 1 : 0), lv), 900);
+    if (!yes) { t.style.background = "#f6c9c9"; XATOLAR.push(s); }
+    setTimeout(() => nahvTest(i, q + 1, ball + (yes ? 1 : 0), lv, b), 900);
   });
 }
 function husnixatScreen() {
