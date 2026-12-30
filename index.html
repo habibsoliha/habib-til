@@ -952,6 +952,28 @@ try { tg && tg.onEvent && tg.onEvent("themeChanged", tunQoy); } catch {}
   new MutationObserver(() => { if (!tm) tm = requestAnimationFrame(ishla); }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("load", ishla); window.tunIshla = ishla;
 })();
+// 2026-12-30: insho rasmlari (~200 KB dan) localStorage'ni (~5 MB) to'ldirib, keyingi natijalar jimgina saqlanmay qolardi
+// (o'quvchi 17-inshodan keyin o'ta olmagan) va server sinxroni 2 MB dan oshib ketardi. Endi rasmlar IndexedDB'da, sinxronga qo'shilmaydi.
+const RASM_K = /^insho-\d+-\d+-rasm$/;
+const rasmBaza = (() => {
+  const op = () => new Promise((ok, no) => { const q = indexedDB.open("hobbi-rasm", 1); q.onupgradeneeded = () => q.result.createObjectStore("r"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  let baza = null;
+  const och = () => baza || (baza = op());
+  const yoz = async (k, v) => { const d = await och(); return new Promise((ok, no) => { const t = d.transaction("r", "readwrite"); t.objectStore("r").put(v, k); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
+  const eskiga = (k, v) => { try { localStorage.setItem("alif_" + k, JSON.stringify(v)); } catch {} };  // IndexedDB yo'q bo'lsa — avvalgidek
+  (async () => {
+    try {
+      // 1) eski rasmlarni ko'chirish: faqat yozilgani tasdiqlangach localStorage'dan o'chiriladi
+      for (const key of Object.keys(localStorage)) { const k = key.slice(5); if (!key.startsWith("alif_") || !RASM_K.test(k)) continue;
+        let v; try { v = JSON.parse(localStorage.getItem(key)); } catch { continue; }
+        if (v) { await yoz(k, k in mem ? mem[k] : v); if (!(k in mem)) mem[k] = v; } localStorage.removeItem(key); }
+      // 2) hammasini xotiraga olish (store.get darrov qaytarsin)
+      const d = await och(), r = d.transaction("r").objectStore("r").openCursor();
+      r.onsuccess = () => { const c = r.result; if (!c) return; if (!(c.key in mem)) mem[c.key] = c.value; c.continue(); };
+    } catch {}
+  })();
+  return { yoz: (k, v) => yoz(k, v).catch(() => eskiga(k, v)) };
+})();
 const store = {
   get(k, d) {
     if (k in mem) return mem[k];
@@ -959,6 +981,7 @@ const store = {
   },
   set(k, v) {
     mem[k] = v;
+    if (RASM_K.test(k)) { rasmBaza.yoz(k, v); return; }
     try { localStorage.setItem("alif_" + k, JSON.stringify(v)); } catch {}
     try { cloud && cloud.setItem("alif_" + k, JSON.stringify(v)); } catch {}
     try { sinx.belgila(k); } catch {}
@@ -974,7 +997,7 @@ const sinx = (() => {
   let navbat = new Set(), tm = null;
   const yubor = async (hammasi) => {
     const k = kim(); if (!SERVER || !k) return null;
-    const vt = vaqtlar(), data = {}, keys = hammasi ? Object.keys(localStorage).filter(x => x.startsWith("alif_") && x[5] !== "_").map(x => x.slice(5)) : [...navbat];
+    const vt = vaqtlar(), data = {}, keys = hammasi ? Object.keys(localStorage).filter(x => x.startsWith("alif_") && x[5] !== "_").map(x => x.slice(5)).filter(x => !RASM_K.test(x)) : [...navbat];
     navbat = new Set();
     for (const key of keys) { const raw = localStorage.getItem("alif_" + key); if (raw == null) continue; try { data[key] = { v: JSON.parse(raw), t: vt[key] || (tg && tg.initData ? 1 : 0) }; } catch {} }
     const qayta = () => { if (!hammasi) { Object.keys(data).forEach(x => navbat.add(x)); clearTimeout(tm); tm = setTimeout(() => yubor(false), 30000); } return null; };
@@ -986,7 +1009,7 @@ const sinx = (() => {
     async boshla() {  // ochilganda: hammasini yuborib, serverdagi yangirog'ini olamiz
       const j = await yubor(true); if (!j || !j.data) return;
       const vt = vaqtlar(); let o = 0;
-      for (const [key, x] of Object.entries(j.data)) if (x && x.t > (vt[key] || 0)) {
+      for (const [key, x] of Object.entries(j.data)) if (x && RASM_K.test(key)) { if (x.v && !store.get(key, "")) store.set(key, x.v); } else if (x && x.t > (vt[key] || 0)) {
         mem[key] = x.v; vt[key] = x.t; o++;
         try { localStorage.setItem("alif_" + key, JSON.stringify(x.v)); cloud && cloud.setItem("alif_" + key, JSON.stringify(x.v)); } catch {}
       }
@@ -1049,7 +1072,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v294";
+const VERSION = "v295";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
