@@ -1074,7 +1074,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v296";
+const VERSION = "v297";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3801,6 +3801,7 @@ function imtihonSavollar(lv, b) {
   if (b === 1 && (lv === 1 || lv === 2) && tL(lv).some(Boolean))
     return sh(tL(lv).filter(Boolean).flat()).slice(0, 25).map(([q, t, n]) => { const o = sh([t, ...n].slice(0, 4)); return { q, o, a: o.indexOf(t) }; });
   // insho: shu darajadagi insho darslaridan — o'zbekcha gapning to'g'ri arabcha yozilishini tanlash (gap tuzish mashqlaridan)
+  if (b === 6) return sh(Object.values(TEST_SARF[lv] || {}).flat()).slice(0, 20).map(([q, t, n]) => { const o = sh([t, ...n]); return { q, o, a: o.indexOf(t) }; });  // sarf testlaridan aralash
   if (b === 2 && INSHO_DARS[lv]) {
     const G = Object.values(INSHO_DARS[lv]).flatMap(d => d.gap || []).map(([uz, Z, C]) => ({ uz, ar: Z.join(" "), C }));
     return sh(G).slice(0, 20).map(g => {
@@ -3848,6 +3849,7 @@ function yonalishImtihon(lv, b) {
     9: "Darajaning umumiy imtihoni: darslar, nahv, insho, lug'at, tarkib va muhodasa — barcha yo'nalishlardan aralash savollar.",
     3: "Shu darajadagi lug'at darslaridan tasodifiy so'zlar chiqadi. Har bir arabcha so'zning o'zbekcha ma'nosini tanlang.",
     4: "Shu darajadagi tarkib (qolip) misollari chiqadi. Har bir qolip qaysi mavzuga tegishli ekanini tanlang.",
+    6: "Sarf: shu darajadagi video darslardan keyingi testlar aralash chiqadi.",
     5: "Shu darajadagi muhodasa savollari chiqadi. Har bir savolga mos keladigan javob qolipini tanlang.",
   };
   const bosh = () => {
@@ -3869,7 +3871,7 @@ function yonalishImtihon(lv, b) {
     const s = S[i];
     box.innerHTML = `<button class="back"><span>‹</span> To'xtatish</button><p class="trip">🎓 ${nomi} imtihoni · ${i + 1} / ${S.length}</p>
       <div class="pbar thin"><i style="width:${Math.max(2, i * 100 / S.length)}%"></i></div>
-      <div style="text-align:center;margin:10px 0">${s.say ? `<button class="play" id="pl">🔊</button>` : ""}<div ${/[؀-ۿ]/.test(s.q) && !/</.test(s.q) ? `class="ar" dir="rtl" style="font-size:26px;line-height:1.7;font-weight:700"` : ""}>${s.q}</div></div>
+      <div style="text-align:center;margin:10px 0">${s.say ? `<button class="play" id="pl">🔊</button>` : ""}<div ${/[؀-ۿ]/.test(s.q) && !/</.test(s.q) ? /[a-zA-Z]/.test(s.q) ? `dir="ltr" style="font-size:20px;line-height:1.7;font-weight:700"` : `class="ar" dir="rtl" style="font-size:26px;line-height:1.7;font-weight:700"` : ""}>${s.q}</div></div>
       <div class="opts">${s.o.map((v, k) => `<button class="o ${s.ar || /[؀-ۿ]/.test(v) ? "ar" : ""}" data-k="${k}">${v}</button>`).join("")}</div>`;
     $.querySelector(".back").onclick = ortga;
     const pl = $.querySelector("#pl"); if (pl) { pl.onclick = () => speak(s.say); setTimeout(() => speak(s.say), 300); }
@@ -3893,7 +3895,7 @@ let bolim = null;
 // Nahv va insho mavzulari — metodistning "Ustozlar o'quv dasturi" (artifact, 2026-10-31 oxirgi nusxa)
 const NAHV_LV = { 1: [["المذكر والمؤنث","Muzakkar va muannas"],["ياء النسبة","Nisba yosi"],["الضمائر المنفصلة","Alohida olmoshlar"],["الضمائر المتصلة","Qo'shimcha olmoshlar"],["أسماء الإشارة","Ko'rsatish olmoshlari"],["تصريف الأفعال","5 ta fe'lning tuslanishi"],["الجمع","Ko'plik"],["جمع المؤنث السالم","Muannas to'g'ri ko'plik"],["جمع المذكر السالم","Muzakkar to'g'ri ko'plik"],["المثنى","Ikkilik"],["النكرة والمعرفة","Noaniq va aniq ot"],["الإضافة","Izofa"],["أنواع الإضافة","Izofa turlari"],["أنواع الجملة","Gap turlari"],["المبتدأ والخبر","Mubtado va xabar"],["ليس في الجملة","Gapda ليس"],["الفعل والفاعل","Fe'l va foil"],["الفاعل","Foil"],["الأعداد الترتيبية","Tartib sonlar"],["حروف الجر","Jor harflari"],["حروف العطف (و، فـ، ثم)","Bog'lovchi harflar"],["الأعداد (٢٠–٩٠)","Sanoq sonlar 20–90"],["أدوات الاستفهام (ما، من، هل)","So'roq so'zlari"],["العدد والمعدود (١–١٠)","Son va sanalmish (1–10)"],["الصفة والموصوف","Sifat va sifatlanmish"],["فعل الأمر من المضارع","Muzoredan buyruq fe'li"],["الفعل الماضي","O'tgan zamon fe'li"],["أنْ + المضارع (أريد أن، يجب أن)","«أنْ» + hozirgi zamon fe'li"],["لا النافية والناهية","لا bilan inkor va taqiq"],["المضارع والمستقبل","Hozirgi va kelasi zamon"],["لكنّ","لكنّ bog'lovchisi"],["إسناد المضارع إلى الضمائر","Ko'plikda tuslash (هم)"],["الألوان","Ranglar (muzakkar va muannas)"]], 2: [["الكلام وأقسامه","Kalom va uning qismlari"],["المعرب والمبني","Mu'rab va mabniy"],["الحركات الأساسية والإعراب","Asosiy harakatlar va e'rob"],["إعراب المثنى والجموع","Ikkilik va ko'pliklar e'robi"],["الأسماء الخمسة","Besh ism"],["إسناد الأفعال إلى الضمائر","Fe'llarni olmoshlarga tuslash"],["نواصب المضارع وجوازمه","Muzoreni nasb va jazm qiluvchilar"],["الأفعال الخمسة","Besh fe'l"],["أدوات النفي (ما، لم، لن، ليس، لا)","Inkor so'zlari"],["الماضي المستمر (كان + مضارع)","Davomli o'tgan zamon"],["الفاعل ونائب الفاعل","Foil va noib foil"],["أنواع الخبر وحركات الجملة الاسمية","Xabar turlari va ismiy gap harakatlari"],["كان وأخواتها","Kana va uning opa-singillari"],["إنّ وأخواتها","Inna va uning opa-singillari"],["لا النافية للجنس","Jinsni inkor qiluvchi لا"],["المفعول به","Maf'ul bih (to'ldiruvchi)"],["التاء المربوطة","Ta marbuta (ة)"],["المفعول المطلق","Maf'ul mutlaq"],["المفعول فيه (ظرف الزمان والمكان)","Maf'ul fih (zamon va makon zarfi)"],["المفعول لأجله","Maf'ul li-ajlih (sabab)"],["الحال","Hol"],["الاستثناء بـ«إلّا»","«إلّا» bilan istisno"],["المنادى","Munodo (chaqiruv)"],["الصفة والموصوف","Sifat va mavsuf"],["المخفوضات: حرف الجر والإضافة","Majrurlar: jor harfi va izofa"],["الاسم الموصول","Nisbiy olmoshlar"],["التفضيل","Qiyoslash (tafzil)"],["الشرط","Shart"],["أساليب السؤال","So'roq uslublari"],["الاسم المقصور","Maqsur ism"],["الاسم المنقوص","Manqus ism"]], 3: [["الهمزة المتطرفة",""],["حروف تُلفظ ولا تُكتب",""],["حالات الخبر في الجملة الاسمية",""],["توسيع الجمل",""],["الهمزة المتوسطة",""],["الأحرف المشبهة بالفعل",""],["روابط التعليل",""],["حالات استثنائية في الهمزة المتوسطة",""],["الأفعال الناقصة (كان وأخواتها)",""],["أدوات المقارنة",""],["الألف اللينة المتطرفة في الأفعال",""],["الأفعال الخمسة",""],["الألف اللينة المتطرفة في الأسماء",""],["نصب الفعل المضارع",""],["المصدر المؤوّل",""],["روابط التوكيد",""],["الفرق بين النون والتنوين",""],["جزم الفعل المضارع",""],["حذف الألف من أسماء الاستفهام",""],["همزتا الوصل والقطع",""],["الهمزة الممدودة في أول الكلمة ووسطها",""]] };
 // 2026-11-25 (rahbar): Sarf nahvdan ajratildi — A2 dan boshlanadi, A2/B1/B2 da butun sarf o'tiladi; nahv C1 gacha davom etadi
-const SARF_LV = { 2: [["الميزان الصرفي والجذر","Sarf mezoni va o'zak"],["المجرد والمزيد، والفعل الصحيح","Mujarrad va mazid, sog'lom fe'l turlari"],["أقسام الفعل المعتل","Illatli fe'l turlari"],["فعل الأمر","Buyruq fe'li"],["أبواب الفعل الثلاثي","Uch harfli fe'l bablari"],["مصدر الفعل الثلاثي","Uch harfli fe'l masdari"],["جمع التكسير وأوزانه","Siniq ko'plik va vaznlari"],["الاسم الممدود","Mamdud ism"]], 3: [["أنواع الفعل الصحيح","Sog'lom fe'l turlari"],["مفهوم الجذر، أوزان الفعل الثلاثي","O'zak va uch harfli fe'l vaznlari"],["الفعل المعتل","Illatli fe'l"],["اسم الفاعل واسم المفعول من الثلاثي","Ismi foil va ismi maf'ul"],["الوزنان فعّل وفاعل","فَعَّلَ va فَاعَلَ vaznlari"],["الوزنان أفعل وتفعّل","أَفْعَلَ va تَفَعَّلَ vaznlari"],["الوزنان انفعل وتفاعل","اِنْفَعَلَ va تَفَاعَلَ vaznlari"],["الوزنان افتعل واستفعل","اِفْتَعَلَ va اِسْتَفْعَلَ vaznlari"],["الوزن فعلل","فَعْلَلَ vazni"],["الوزنان افعلّ ويفعلّ","اِفْعَلَّ vazni"],["اسما الزمان والمكان","Payt va o'rin otlari"],["الفعل الثلاثي المبني للمجهول","Majhul fe'l"],["أوزان الثلاثي الصحيح والمزيد","Sog'lom va orttirma vaznlar"],["الفعل المعتل الثلاثي المبني للمجهول","Illatli fe'lning majhuli"],["اسم الآلة","Asbob oti"]], 4: [["مصدر الفعل غير الثلاثي","To'rt va undan ortiq harfli fe'l masdari"],["المصدر الميمي","Mimli masdar"],["مصدر المرة والهيئة","Bir marta va holat masdari"],["المصدر الصناعي","Sun'iy masdar"],["اسم الفاعل واسم المفعول من غير الثلاثي","Orttirma fe'ldan foil va maf'ul"],["الصفة المشبهة","Sifati mushabbaha"],["صيغ المبالغة","Mubolag'a shakllari"],["اسم التفضيل: صياغته","Tafzil otining yasalishi"],["الفعل المضعف","Muza''af fe'l"],["الفعل المهموز","Mahmuz fe'l"],["الفعل اللفيف","Lafif fe'l"],["الإعلال والإبدال","I'lol va ibdol"],["الإدغام","Idg'om"],["التصغير","Kichraytirish (tasg'ir)"],["النسب","Nisba yasash"],["الأفعال الجامدة","Turlanmaydigan fe'llar (نِعْمَ، بِئْسَ، عَسَى)"],["صيغتا التعجب","Hayrat shakllari"]] };
+const SARF_LV = { 2: [["الميزان الصرفي والجذر","Sarf mezoni va o'zak"],["المجرد والمزيد، والفعل الصحيح","Mujarrad va mazid, sog'lom fe'l turlari"],["أقسام الفعل المعتل","Illatli fe'l turlari"],["فعل الأمر","Buyruq fe'li"],["المتصرف والجامد، المتعدي واللازم","Mutasarrif va jomid, o'timli va o'timsiz"],["أبواب الفعل الثلاثي","Uch harfli fe'l bablari"],["أوزان الفعل المزيد","Mazid fe'l qoliplari"],["مصدر الفعل الثلاثي","Uch harfli fe'l masdari"],["جمع التكسير وأوزانه","Siniq ko'plik va vaznlari"],["الاسم الممدود","Mamdud ism"]], 3: [["أنواع الفعل الصحيح","Sog'lom fe'l turlari"],["مفهوم الجذر، أوزان الفعل الثلاثي","O'zak va uch harfli fe'l vaznlari"],["الفعل المعتل","Illatli fe'l"],["اسم الفاعل واسم المفعول من الثلاثي","Ismi foil va ismi maf'ul"],["الوزنان فعّل وفاعل","فَعَّلَ va فَاعَلَ vaznlari"],["الوزنان أفعل وتفعّل","أَفْعَلَ va تَفَعَّلَ vaznlari"],["الوزنان انفعل وتفاعل","اِنْفَعَلَ va تَفَاعَلَ vaznlari"],["الوزنان افتعل واستفعل","اِفْتَعَلَ va اِسْتَفْعَلَ vaznlari"],["الوزن فعلل","فَعْلَلَ vazni"],["الوزنان افعلّ ويفعلّ","اِفْعَلَّ vazni"],["اسما الزمان والمكان","Payt va o'rin otlari"],["الفعل الثلاثي المبني للمجهول","Majhul fe'l"],["أوزان الثلاثي الصحيح والمزيد","Sog'lom va orttirma vaznlar"],["الفعل المعتل الثلاثي المبني للمجهول","Illatli fe'lning majhuli"],["اسم الآلة","Asbob oti"]], 4: [["مصدر الفعل غير الثلاثي","To'rt va undan ortiq harfli fe'l masdari"],["المصدر الميمي","Mimli masdar"],["مصدر المرة والهيئة","Bir marta va holat masdari"],["المصدر الصناعي","Sun'iy masdar"],["اسم الفاعل واسم المفعول من غير الثلاثي","Orttirma fe'ldan foil va maf'ul"],["الصفة المشبهة","Sifati mushabbaha"],["صيغ المبالغة","Mubolag'a shakllari"],["اسم التفضيل: صياغته","Tafzil otining yasalishi"],["الفعل المضعف","Muza''af fe'l"],["الفعل المهموز","Mahmuz fe'l"],["الفعل اللفيف","Lafif fe'l"],["الإعلال والإبدال","I'lol va ibdol"],["الإدغام","Idg'om"],["التصغير","Kichraytirish (tasg'ir)"],["النسب","Nisba yasash"],["الأفعال الجامدة","Turlanmaydigan fe'llar (نِعْمَ، بِئْسَ، عَسَى)"],["صيغتا التعجب","Hayrat shakllari"]] };
 const INSHO_ALL = [["A1 · Shaxsiy ma'lumotlar anketasi",""],["A1 · Mashhur shaxs haqida",""],["A1 · Bir kishining kasbi haqida",""],["A1 · O'quv rejasini tuzish",""],["A1 · O'qishim haqida",""],["A1 · Uchrashuvlar jadvali",""],["A1 · Yurtingizdagi transport haqida",""],["A1 · Oilam haqida",""],["A1 · Katta oilam (qarindoshlarim)",""],["A1 · Arab oilasi",""],["A1 · Do'stimni tasvirlash",""],["A1 · Uyim haqida",""],["A1 · Xonamni tasvirlash",""],["A1 · An'anaviy o'zbek uyi",""],["A1 · Do'stga maktub: mahallam va atrofim",""],["A1 · Kundalik ishlarim haqida",""],["A1 · Bir kishining yomon odatlari haqida",""],["A1 · Istibona: kundalik odatlarim",""],["A1 · Kundalik daftar: ertaga nima qilaman?",""],["A1 · Dunyo taomlari",""],["A1 · Dunyo nonushtalari",""],["A1 · Ramazondagi bir kunim",""],["A1 · Ovqatlanish odatlarim va do'stimniki",""],["A1 · Dunyo xalq kiyimlari",""],["A1 · Dunyo odamlarining sifatlari",""],["A1 · Bir tanishim: ishi va kiyimi",""],["A1 · Ustozim va ikki tanishim",""],["A2 · Eskimoslar hayoti",""],["A2 · Shahrimning ob-havosi",""],["A2 · Bir davlatning fasllari",""],["A2 · Ob-havo ma'lumoti (nashra)",""],["A2 · Sevimli faslim va mashg'ulotlarim",""],["A2 · Yurtimdagi qadimiy obida",""],["A2 · Uyimga yo'l (xarita)",""],["A2 · Men borgan shahar",""],["A2 · Mening yurtim",""],["A2 · Sevimli mashg'ulotim",""],["A2 · Bo'sh vaqtim",""],["A2 · Bozorda bir kun",""],["A2 · Bozordagi chegirmalar",""],["A2 · Seyyor sotuvchi",""],["A2 · Ishlatilgan buyumlar: ha yoki yo'q",""],["A2 · E'lon yozish",""],["A2 · Yashashni istagan joyim",""],["A2 · Uyimdagi ta'mirlash",""],["A2 · Uyimdagi tartib-qoidalar",""],["A2 · Qo'shnilarim",""],["A2 · Ozodaligim va ko'rkamligim",""],["A2 · Kunlik ovqatlanishim",""],["A2 · Bemorni ko'rgani borish",""],["A2 · Bemorga maslahat",""],["A2 · Mashhur sportchi",""],["A2 · Sport va uning foydasi",""],["A2 · Bayramdagi taom",""],["A2 · Bir davlatning taomlari",""],["A2 · Mehmonni qayerga chaqiramiz: uygami, restoranga?",""],["A2 · Do'stlar bilan sayohat",""],["A2 · Kelgusi sayohatim rejasi",""],["A2 · Yurtimdagi transport",""],["A2 · Mehmonxonada",""],["A2 · Safar tajribam",""]];
 const INSHO_LV = { 1: INSHO_ALL.filter(x => x[0].startsWith('A1')), 2: INSHO_ALL.filter(x => x[0].startsWith('A2')), 3: [["B1 · Tarjimai hol: muvaffaqiyatga erishgan shaxs haqida",""],["B1 · Kundalik: bir haftalik ish hayotim",""],["B1 · Jumlalarni kengaytirish: muqobil tibbiyot",""],["B1 · Sabab va oqibat: urf-odatlar nega saqlanadi",""],["B1 · Solishtirish: shahar kecha va bugun",""],["B1 · Matnni qisqartirish: hayotimizni o'zgartirgan ixtirolar",""],["B1 · Dalilli insho: zamonaviy oilada munosabatlar",""],["B1 · Qayta ifodalash: o'qishdan keyin nima qilish kerak",""],["B1 · Mehmondorchilik odobi haqida",""],["B1 · Xotiralar: o'tmishdagi bir kunim",""]] };
 // Nahv mavzusi o'tilganda ochiladigan "kuch": o'quvchi endi nimani qila oladi (bolimMavzu(1, lv) tartibida)
@@ -22882,7 +22884,7 @@ function bolimScreen() {
   const T = bolimMavzu(bolim, level) || [], key0 = `bolim${bolim}-${level}-`;
   $.innerHTML = heroBox(streak, total, T.filter((_, j) => store.get(key0 + j, null)).length, T.length, "mavzu")
     + `<button class="back"><span>‹</span> ${D.code} bo'limlari</button>
-    ${lvH(BOLIMLAR[bolim][1])}${imtihonTugma(level, bolim)}` + (bolimMavzu(bolim, level)
+    ${lvH(BOLIMLAR[bolim][1])}${bolim === 6 && !TEST_SARF[level] ? "" : imtihonTugma(level, bolim)}` + (bolimMavzu(bolim, level)
     // darslar xaritasi kabi: tugunlar egri yo'l bilan ulanadi; ochiq = birinchisi + o'tilganining keyingisi
     ? `<div class="map"><svg class="trail"></svg>${bolimMavzu(bolim, level).map(([ar, uz], j, L) => {
         const key = `bolim${bolim}-${level}-`, won = store.get(key + j, null), open = TEST || j === 0 || won || store.get(key + (j - 1), null);
@@ -22908,7 +22910,7 @@ function bolimScreen() {
         <p class="note">Darslar va mashqlar tez orada qo'shiladi.</p>`
     : `<div class="video">🕰️<br>Bu bo'lim mavzulari tez orada qo'shiladi</div>`);
   $.querySelector(".back").onclick = () => { bolim = null; render(); };
-  $.querySelector("#imt").onclick = () => yonalishImtihon(level, bolim);
+  if ($.querySelector("#imt")) $.querySelector("#imt").onclick = () => yonalishImtihon(level, bolim);
   drawTrail(); setTimeout(ustozYol, 60);  // 2026-12-14: odamcha bo'lim xaritalarida ham (nahv, sarf, lug'at...)
   $.querySelectorAll(".map button.place:not([disabled])").forEach(b => b.onclick = () => b.dataset.pl != null ? showPlace(+b.dataset.pl) : showUz(b.dataset.uz));
   if (bolim === 2) $.querySelector("h2.a1h").insertAdjacentHTML("afterend", `<div style="margin:8px 0">${HX_QOIDA.map(([sar, Q]) => `<details class="fb ok" style="text-align:left"><summary><b>${sar}</b></summary><ol style="margin:8px 0 0 18px;padding:0;line-height:1.6">${Q.map(q => `<li>${q}</li>`).join("")}</ol></details>`).join("")}
@@ -22918,7 +22920,7 @@ function bolimScreen() {
     document.body.style.setProperty("--lvfoto", `url(img/${UZ_SHAHAR[level][2]}.jpg)`);
     $.querySelector("h2.a1h").insertAdjacentHTML("afterend", `<p class="trip">O'zbekiston sayohati: ${UZ_SHAHAR[level][1]} — <b>!</b> belgisini bosing</p>
       <p class="kuchlar">⚡ Kuchlarim: <b>${T.filter((_, j) => store.get(key0 + j, null)).length}</b> / ${T.length} — har mavzu bitta yangi kuch ochadi</p>`);
-  } else if (T.length) $.querySelector("h2.a1h").insertAdjacentHTML("afterend", `<p class="trip">${(d => d ? `${d.f} <b>${d.n}</b> bo'ylab sayohat · ` : "")(bolimDavlat(bolim, level))}${bolim === 3 ? `Lug'at: ${T.length} ta dars — so'zlarni kartochka va mashqlar bilan yodlang` : bolim === 5 ? `Muhodasa: ${T.length} ta mavzu — savollarga og'zaki javob bering, qolipdan foydalaning` : bolim === 4 ? `Tarkiblar: ${T.length} ta mavzu — qolipni o'rganing, qizil joyga o'z so'zingizni qo'yib gapiring` : `Insho: ${T.length} ta mavzu — tartib bilan yozib boring`}</p>`);
+  } else if (T.length) $.querySelector("h2.a1h").insertAdjacentHTML("afterend", `<p class="trip">${(d => d ? `${d.f} <b>${d.n}</b> bo'ylab sayohat · ` : "")(bolimDavlat(bolim, level))}${bolim === 3 ? `Lug'at: ${T.length} ta dars — so'zlarni kartochka va mashqlar bilan yodlang` : bolim === 5 ? `Muhodasa: ${T.length} ta mavzu — savollarga og'zaki javob bering, qolipdan foydalaning` : bolim === 4 ? `Tarkiblar: ${T.length} ta mavzu — qolipni o'rganing, qizil joyga o'z so'zingizni qo'yib gapiring` : bolim === 6 ? `Sarf: ${T.length} ta mavzu — videoni ko'ring, keyin testni yeching` : `Insho: ${T.length} ta mavzu — tartib bilan yozib boring`}</p>`);
   $.querySelectorAll(".map button.node:not([disabled])").forEach(b => b.onclick = () => {
     if (bolim === 3) return lugatDars(level, +b.dataset.j);
     if (bolim === 5) return DIALOG[level] && DIALOG[level][+b.dataset.j] ? lingDars(level, +b.dataset.j) : muhodasaDars(level, +b.dataset.j);
@@ -29556,6 +29558,10 @@ const VIDEO_SARF = { 2: {
   0: ["qM_UNkRnPDc", "Sarf mezoni", "الْمِيزَانُ الصَّرْفِيُّ"],
   1: ["Br42fcpZp8A", "Mujarrad va mazid", "الْمُجَرَّدُ وَالْمَزِيدُ"],
   2: ["wmvi5zYFiI4", "Illatli fe'l turlari", "الْفِعْلُ الْمُعْتَلُّ"],
+  3: ["Hl8GYhPjKgc", "Buyruq fe'li", "فِعْلُ الْأَمْرِ"],
+  4: ["r-g7BcxBEqI", "Fe'lning bo'linishlari", "الْمُتَصَرِّفُ وَالْجَامِدُ"],
+  5: ["1zyVTNEwlHQ", "Uch harfli fe'l bablari", "أَبْوَابُ الْفِعْلِ الثُّلَاثِيِّ"],
+  6: ["2cf46S1Q_ZE", "Mazid fe'l qoliplari", "أَوْزَانُ الْفِعْلِ الْمَزِيدِ"],
 } };
 // Sarf testlari (metodist, 2026-12-30): TEST_SARF[daraja][mavzu] = [savol, to'g'ri, [noto'g'rilar]]
 const TEST_SARF = { 2: {
@@ -29598,6 +29604,36 @@ const TEST_SARF = { 2: {
     ["عَدَّ fe'lining buyrug'i qaysi?","عُدَّ",["عُدْ","عَدَّ","عِدْ"]],
     ["قُمْ buyrug'i qaysi fe'ldan olingan?","قَامَ",["نَامَ","وَقَفَ","مَرَّ"]],
     ["مَشَى fe'lining buyrug'i qaysi?","اِمْشِ",["مَشِ","اِمْشَى","اُمْشُ"]],
+  ],
+  4: [
+    ["Uchta shakli (moziy, muzore', amr) bor fe'l qanday ataladi?","مُتَصَرِّف",["جَامِد","لَازِم","مُتَعَدٍّ"]],
+    ["Qaysi qatorda bitta fe'lning uchala shakli to'g'ri berilgan?","أَكَلَ — يَأْكُلُ — كُلْ",["أَكَلَ — يَأْكُلُ — خُذْ","ذَهَبَ — يَأْكُلُ — كُلْ","أَكَلَ — يَذْهَبُ — كُلْ"]],
+    ["Qaysi fe'l جَامِد?","لَيْسَ",["ذَهَبَ","أَكَلَ","كَتَبَ"]],
+    ["كَادَ fe'lining nechta shakli bor?","Ikkita: moziy va muzore'",["Bitta: faqat moziy","Bitta: faqat muzore'","Uchta: moziy, muzore', amr"]],
+    ["هَاتِ («ber») fe'lining qaysi shakli bor?","Faqat buyruq",["Faqat o'tgan zamon","Faqat hozirgi zamon","Uchala shakli"]],
+    ["Qaysi fe'l o'timsiz (لَازِم)?","Uyg'ondi",["Yedi","Yozdi","Oldi"]],
+    ["أَكَلَ («yedi») fe'li qaysi turga kiradi?","مُتَعَدٍّ",["لَازِم","جَامِد","نَاقِصُ التَّصَرُّفِ"]],
+    ["أَكَلَ مُحَمَّدٌ gapida bajaruvchini aytmasak, fe'l qanday bo'ladi?","أُكِلَ",["يَأْكُلُ","كُلْ","آكِل"]],
+  ],
+  5: [
+    ["Qaysi fe'l رُبَاعِيّ (to'rt harfli)?","زَلْزَلَ",["ذَهَبَ","جَلَسَ","قَرَأَ"]],
+    ["«Ayni kasrali» degani nima?","O'rtadagi harfi kasrali",["Birinchi harfi kasrali","Oxirgi harfi kasrali","Hamma harfi kasrali"]],
+    ["Qaysi fe'l فَعِلَ qolipida?","شَرِبَ",["ذَهَبَ","كَتَبَ","كَبُرَ"]],
+    ["جَلَسَ fe'lining muzore'si qaysi?","يَجْلِسُ",["يَجْلَسُ","يَجْلُسُ","يَجَلْسُ"]],
+    ["نَصَرَ — يَنْصُرُ qaysi qolipda?","فَعَلَ — يَفْعُلُ",["فَعَلَ — يَفْعِلُ","فَعَلَ — يَفْعَلُ","فَعُلَ — يَفْعُلُ"]],
+    ["Qaysi fe'l ضَرَبَ — يَضْرِبُ bilan bir xil qolipda?","جَلَسَ",["كَتَبَ","ذَهَبَ","فَرِحَ"]],
+    ["دَحْرَجَ fe'lining muzore'si qaysi?","يُدَحْرِجُ",["يَدَحْرِجُ","يَدْحَرِجُ","يَدَحْرَجُ"]],
+    ["Qaysi fe'lning ayni moziyda ham, muzore'da ham kasrali?","حَسِبَ — يَحْسِبُ",["شَرِبَ — يَشْرَبُ","جَلَسَ — يَجْلِسُ","كَبُرَ — يَكْبُرُ"]],
+  ],
+  6: [
+    ["أَخْرَجَ fe'lida qaysi harf qo'shimcha?","أ",["خ","ر","ج"]],
+    ["عَلَّمَ fe'li qaysi vaznda?","فَعَّلَ",["أَفْعَلَ","فَاعَلَ","تَفَعَّلَ"]],
+    ["سَافَرَ fe'lining muzore'si qaysi?","يُسَافِرُ",["يَسَافِرُ","يُسْفِرُ","يَتَسَافَرُ"]],
+    ["Qaysi fe'l اِنْفَعَلَ vaznida?","اِنْكَسَرَ",["اِعْتَذَرَ","تَشَارَكَ","اِحْمَرَّ"]],
+    ["تَشَارَكَ fe'lining muzore'si qaysi?","يَتَشَارَكُ",["يُشَارِكُ","يُتَشَارِكُ","يَتَشَرَّكُ"]],
+    ["عَلِمَ dan تَعَلَّمَ yasash uchun nechta harf qo'shilgan?","Ikkita",["Bitta","Uchta","To'rtta"]],
+    ["Qaysi fe'lga uchta harf qo'shilgan?","اِسْتَخْرَجَ",["خَرَّجَ","اِعْتَذَرَ","تَدَرَّبَ"]],
+    ["Qaysi fe'l to'rt harfli o'zakka harf qo'shib yasalgan?","تَزَلْزَلَ",["زَلْزَلَ","تَعَلَّمَ","اِسْتَخْرَجَ"]],
   ],
 } };
 function sarfVideo(i, lv) {
