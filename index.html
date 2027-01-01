@@ -5,6 +5,22 @@
 <meta name="color-scheme" content="light only">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<script>/* iPhone ilovasi: fon ekranning tepasigacha chiqadi, mazmun soat ostiga kirmaydi (--st) */
+if (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios") { document.querySelector("meta[name=viewport]").content += ", viewport-fit=cover"; document.documentElement.classList.add("ios"); }</script>
+<style>:root{--st:0px}html.ios{--st:env(safe-area-inset-top,0px)}html.ios body{padding-top:var(--st)}html.ios .dn-kar{max-height:calc(92vh / var(--z,1) - 2*var(--st))!important}html.ios .film{padding-top:var(--st)}html.ios .wrap.lg-panel{margin-top:calc(-1*var(--st));padding-top:calc(12px + var(--st))!important;border-radius:0 0 24px 24px}html.ios .noma-ich{padding-top:calc(10px + var(--st))}
+#iosFon{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+#iosTepa{position:fixed;left:0;top:0;width:100%;height:calc(var(--st) + 10px);z-index:14;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(rgba(247,242,228,.94) 60%,rgba(247,242,228,0))}html.tun #iosTepa{background:linear-gradient(rgba(9,18,13,.94) 60%,rgba(9,18,13,0))}
+#yozuvBtn{border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:6px 11px;font:700 13px system-ui;background:rgba(0,36,26,.45);color:#fff;white-space:nowrap}
+html body button.ut-o.ut-o{display:grid!important;place-items:center;line-height:1;font-family:system-ui;padding:0 0 3px!important}
+html body .video ~ p.ar{background:rgba(255,250,238,.93);border-radius:14px;padding:8px 12px}html.tun body.lvScreen.lvScreen{background:linear-gradient(rgba(6,16,11,.55),rgba(6,16,11,.68)),url(img/fon-kolaj.jpg) center top/cover,#0b1410!important;background-attachment:fixed!important}html.tun body.lvFoto.lvFoto{background:linear-gradient(rgba(6,16,11,.55),rgba(6,16,11,.68)),var(--lvfoto) center/cover,#0b1410!important;background-attachment:fixed!important}
+html.tun body .video ~ p.ar{background:rgba(22,41,31,.9);color:#f0ead8!important}
+@media(max-width:520px){#app{overflow-x:clip}}@media(min-width:521px){body{overflow-x:clip}}
+html.tun body button.o.o[data-tn],html.tun body .fb[data-tn]{background:#17251e!important;border-color:#2e3b33!important}
+html.tun body button.o.o.sel{border-color:#d9b44a!important;background:#2a3526!important}
+html.tun body button.o.o.ok,html.tun body .fb.ok.ok{background:#14532d!important;border-color:#4fb477!important;color:#eafff1!important}
+html.tun body button.o.o.bad,html.tun body .fb.bad.bad{background:#6b1d1d!important;border-color:#e07a6e!important;color:#fff0ee!important}
+html.tun .pcard p{color:#e8e4d8!important}
+.wrap{min-height:calc(100vh / var(--z,1) - 130px)!important}</style>
 <title>Hobbi — Arab tili o'zbekcha</title><link rel="icon" href="img/hobbi.png"><link rel="apple-touch-icon" href="img/hobbi.png">
 <!-- Telegram Mini App: Telegram ichida ochilganda mavzu va tugmalar shu skript orqali ishlaydi -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -206,7 +222,7 @@ html.tun .liga-q{background:#17251e;border-color:#2e3b33;color:#ece8dc}html.tun 
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<div class="tsiri">© 2026 Habib Academy · Barcha huquqlar himoyalangan</div>
+<div class="tsiri">© 2027 Habib Academy · Barcha huquqlar himoyalangan</div>
 <script>
 // --- 1-dars kontenti ("02 Sinov — Fonetika 1-3.md" dan). Keyin JSON faylga chiqariladi. ---
 // Audio hozircha brauzer ovozi (arabcha TTS); ustoz ovozi yozilgach audio fayllar bilan almashtiriladi.
@@ -926,7 +942,7 @@ const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeas
 const mem = {};
 // --- tungi rejim (2026-12-14): butun sahifa ranglari teskari, rasm/video asl holida qoladi ---
 (() => { const st = document.createElement("style");
-  st.textContent = "html.tun{--kufi:none;--card:#16291f;--line:#2e3b33;--okbg:#14532d;--badbg:#7f1d1d;color-scheme:dark}html.tun{background:#0b1410}html.tun body,html.tun body[class]{background:linear-gradient(rgba(6,16,11,.9),rgba(6,16,11,.9)),url(img/naqsh-tile.png) center top/600px 150px repeat,#0b1410!important;background-attachment:fixed!important;color:var(--fg)}html.tun [style*='background:#fff'],html.tun [style*='background: #fff'],html.tun [style*='background:#f4f4f4'],html.tun .pcard,html.tun .pbox,html.tun .h-prog,html.tun .tanal{background:#16241d!important;color:#ece8dc!important}html.tun [style*='color:#222'],html.tun [style*='color:#333'],html.tun [style*='color:#444'],html.tun [style*='color:#555'],html.tun [style*='color:#666'],html.tun [style*='color:#777']{color:#cfd6cc!important}html.tun input,html.tun textarea,html.tun select{background:#0f1c16;color:#ece8dc;border-color:#2e3b33}";
+  st.textContent = "html.tun{--kufi:none;--card:#16291f;--line:#2e3b33;--okbg:#14532d;--badbg:#7f1d1d;color-scheme:dark}html.tun{background:#0b1410}html.tun body,html.tun body[class]{background:linear-gradient(rgba(6,16,11,.9),rgba(6,16,11,.9)),url(img/naqsh-tile.png) center top/600px 143px repeat,#0b1410!important;background-attachment:fixed!important;color:var(--fg)}html.tun [style*='background:#fff'],html.tun [style*='background: #fff'],html.tun [style*='background:#f4f4f4'],html.tun .pcard,html.tun .pbox,html.tun .h-prog,html.tun .tanal{background:#16241d!important;color:#ece8dc!important}html.tun [style*='color:#111'],html.tun [style*='color:#222'],html.tun [style*='color:#333'],html.tun [style*='color:#444'],html.tun [style*='color:#555'],html.tun [style*='color:#666'],html.tun [style*='color:#777']{color:#cfd6cc!important}html.tun input,html.tun textarea,html.tun select{background:#0f1c16;color:#ece8dc;border-color:#2e3b33}";
   document.head.appendChild(st); })();
 // tugmasiz: telefon (yoki Telegram) qorong'i rejimda bo'lsa — o'zi yoqiladi
 const tunMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -946,7 +962,7 @@ try { tg && tg.onEvent && tg.onEvent("themeChanged", tunQoy); } catch {}
       const cs = getComputedStyle(e), b = rgb(cs.backgroundColor), bi = cs.backgroundImage;
       const gradOch = bi && bi !== "none" && !/url\(/.test(bi) && ochGrad(bi);
       if ((b && b[3] > .4 && yor(b) > .78 && (bi === "none" || gradOch)) || gradOch) {
-        e.dataset.tnBg = e.style.getPropertyValue("background"); e.dataset.tnBc = e.style.getPropertyValue("border-color"); e.style.setProperty("background", "#17251e", "important"); e.style.setProperty("border-color", "#2e3b33", "important"); e.dataset.tn = "1"; qor.add(e); } }
+        e.dataset.tnBg = e.style.getPropertyValue("background"); e.dataset.tnBc = e.style.getPropertyValue("border-color"); if (!e.matches("button.o, .fb")) { e.style.setProperty("background", "#17251e", "important"); e.style.setProperty("border-color", "#2e3b33", "important"); }  /* javob tugmasi va izoh rangi CSS'da: yashil/qizil yo'qolmasin */ e.dataset.tn = "1"; qor.add(e); } }
     for (const e of document.body.querySelectorAll("*:not([data-tnc])")) { const c = rgb(getComputedStyle(e).color); if (!c || yor(c) > .5) continue;
       let p = e, bg = null; while (p && p !== document.body) { if (p.dataset && p.dataset.tn) { bg = "q"; break; } const pb = rgb(getComputedStyle(p).backgroundColor); if ((pb && pb[3] > .4) || (getComputedStyle(p).backgroundImage !== "none")) { bg = "b"; break; } p = p.parentElement; }
       if (bg === "q" || !p || p === document.body) { e.dataset.tnCl = e.style.getPropertyValue("color"); e.style.setProperty("color", "#e8e4d8", "important"); e.dataset.tnc = "1"; } else e.dataset.tnc = "0"; }
@@ -996,12 +1012,17 @@ const sinx = (() => {
   const vaqtlar = () => { try { return JSON.parse(localStorage.getItem("alif__t")) || {}; } catch { return {}; } };
   const ulangan = () => { try { return JSON.parse(localStorage.getItem("alif__ula")) || null; } catch { return null; } };
   const kim = () => tg && tg.initData ? { initData: tg.initData } : (ulangan() ? { id: ulangan().id, token: ulangan().token } : null);
-  let navbat = new Set(), tm = null;
+  let navbat = new Set(), tm = null, birlashdi = false;
+  const BIRLASH = {  // oxirgi yozgan yutadi qoidasi bu kalitlarga to'g'ri kelmaydi
+    kunlar: (a, b) => [...new Set([...(a || []), ...(b || [])])].sort().slice(-800),
+    vaqt: (a, b) => { const o = { ...(a || {}) }; for (const k in b || {}) o[k] = Math.max(+o[k] || 0, +b[k] || 0); return o; } };
   const yubor = async (hammasi) => {
     const k = kim(); if (!SERVER || !k) return null;
     const vt = vaqtlar(), data = {}, keys = hammasi ? Object.keys(localStorage).filter(x => x.startsWith("alif_") && x[5] !== "_").map(x => x.slice(5)).filter(x => !RASM_K.test(x)) : [...navbat];
     navbat = new Set();
-    for (const key of keys) { const raw = localStorage.getItem("alif_" + key); if (raw == null) continue; try { data[key] = { v: JSON.parse(raw), t: vt[key] || (tg && tg.initData ? 1 : 0) }; } catch {} }
+    for (const key of keys) { const raw = localStorage.getItem("alif_" + key); if (raw == null) continue;
+      if (BIRLASH[key] && !birlashdi) { if (hammasi) try { data[key] = { v: JSON.parse(raw), t: 1 }; } catch {} continue; }  // server nusxasi bilan birlashmaguncha ustidan yozmaydi
+      try { data[key] = { v: JSON.parse(raw), t: vt[key] || (tg && tg.initData ? 1 : 0) }; } catch {} }
     const qayta = () => { if (!hammasi) { Object.keys(data).forEach(x => navbat.add(x)); clearTimeout(tm); tm = setTimeout(() => yubor(false), 30000); } return null; };
     try { const r = await fetch(SERVER + "/holat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...k, data }) }); return r.ok ? r.json() : qayta(); } catch { return qayta(); }
   };
@@ -1010,12 +1031,13 @@ const sinx = (() => {
     belgila(key) { if (!SERVER || !kim()) return; const vt = vaqtlar(); vt[key] = Date.now(); try { localStorage.setItem("alif__t", JSON.stringify(vt)); } catch {} navbat.add(key); clearTimeout(tm); tm = setTimeout(() => yubor(false), 3000); },
     async boshla() {  // ochilganda: hammasini yuborib, serverdagi yangirog'ini olamiz
       const j = await yubor(true); if (!j || !j.data) return;
-      const vt = vaqtlar(); let o = 0;
-      for (const [key, x] of Object.entries(j.data)) if (x && RASM_K.test(key)) { if (x.v && !store.get(key, "")) store.set(key, x.v); } else if (x && x.t > (vt[key] || 0)) {
+      const vt = vaqtlar(), birga = []; let o = 0;
+      for (const [key, x] of Object.entries(j.data)) if (x && RASM_K.test(key)) { if (x.v && !store.get(key, "")) store.set(key, x.v); } else if (x && BIRLASH[key]) { const b = BIRLASH[key](store.get(key, null), x.v); if (JSON.stringify(b) !== JSON.stringify(x.v) || JSON.stringify(b) !== JSON.stringify(store.get(key, null))) birga.push([key, b]); } else if (x && x.t > (vt[key] || 0)) {
         mem[key] = x.v; vt[key] = x.t; o++;
         try { localStorage.setItem("alif_" + key, JSON.stringify(x.v)); cloud && cloud.setItem("alif_" + key, JSON.stringify(x.v)); } catch {}
       }
       try { localStorage.setItem("alif__t", JSON.stringify(vt)); } catch {}
+      birlashdi = true; birga.forEach(([k, v]) => store.set(k, v));
       if (o && typeof render === "function" && mode === "home") { try { restorePos(); render(); } catch {} }
     },
     async ula(oyna) {  // Android: Telegram bot orqali kirish
@@ -1023,7 +1045,7 @@ const sinx = (() => {
       if (!SERVER) { qayt(); return alert("Server hali sozlanmagan"); }
       if (!confirm("Telegram akkauntingizga ulanasizmi? Ulangandan keyin Telegram'dagi natijalaringiz shu yerda ham chiqadi (ikkalasida bir xil kalit bo'lsa, Telegram'dagisi olinadi).")) return qayt();
       let n; try { n = await (await fetch(SERVER + "/ula/yangi")).json(); } catch { qayt(); return alert("Internet aloqasini tekshiring"); }
-      window.open(n.link, "_blank");
+      if (IOS_ILOVA) location.href = n.link; else window.open(n.link, "_blank");  // iPhone WebView kechikkan window.open ni bloklaydi; tashqi havolani Capacitor o'zi Telegram'ga beradi
       if (oyna) oyna.textContent = "Telegram'da «Start» va «Ha, ulash» ni bosing, so'ng shu yerga qayting…";
       for (let j = 0; j < 100; j++) {
         await new Promise(s => setTimeout(s, 3000));
@@ -1074,7 +1096,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v297";
+const VERSION = "v298";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -1088,9 +1110,11 @@ const SINOV_KOD = "731904";  // do'kon tekshiruvchilari (Google Play) uchun, mud
 (() => { if (store.get("pullik", null) === true) store.set("pullik", { gacha: Date.now() + OY_MS, kod: "eski" }); })();  // eski (muddatsiz) to'lovchilarga 30 kun beriladi
 // App Store ilovasi (Capacitor iOS): Apple 3.1.1 darsni kod bilan ochishni taqiqlaydi — 2026-12-23 rahbar: iPhone ilovasida hamma darslar bepul, kod/to'lov oynasi chiqmaydi
 const IOS_ILOVA = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios");
+// YouTube manbasiz (capacitor://) sahifada 153-xato beradi: iPhone ilovasida video saytdagi video.html orqali ochiladi
+const ytSrc = id => IOS_ILOVA ? `https://habibsoliha.github.io/habib-til/video.html?v=${id}` : `https://www.youtube.com/embed/${id}?rel=0&playsinline=1`;
 const pullikOchiq = () => IOS_ILOVA || jonliOchiq();
 // jonli dars (ustoz bilan) — iPhone ilovasida ham faqat haqiqiy obunachiga; boshqa joyda pullikOchiq bilan bir xil
-const jonliOchiq = () => { if (TEST || Date.now() < Date.parse("2027-01-07")) return true; /* 2026-11-06: 1 oy hammaga ochiq; 2026-12-07: yana 1 oy */ const p = store.get("pullik", null); return !!(p && p.gacha > Date.now()); };
+const jonliOchiq = () => { if (TEST || Date.now() < Date.parse("2027-01-22T00:00:00+05:00")) return true; /* 2026-11-06: 1 oy hammaga ochiq; 2026-12-07: yana 1 oy; 2027-01-02: 21-yanvar oxirigacha */ const p = store.get("pullik", null); return !!(p && p.gacha > Date.now()); };
 const pullikQoldi = () => { const p = store.get("pullik", null); return p && p.gacha ? Math.ceil((p.gacha - Date.now()) / 864e5) : 0; };
 const OCHIQ_DARAJA = [2, 3];  // A2 va B1 — tekshiruv uchun hozircha hammaga to'lovsiz ochiq
 function tolovOyna() {
@@ -1190,7 +1214,7 @@ const isAr = s => /[؀-ۿ]/.test(s);
 document.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest(".hback")) return;
   // o'z oynamiz (Telegram/brauzer oynalari ba'zi telefonlarda chiqmay qolardi); dars turgan bosqich xaritasiga qaytadi
-  const go = () => { const k0 = LESSONS.indexOf(LESSON); level = 0; stage = Math.max(0, BOSQICHLAR.findIndex(b => k0 < b.to)); mode = "home"; render(); };
+  const go = () => { const k0 = LESSONS.indexOf(LESSON); stage = Math.max(0, BOSQICHLAR.findIndex(b => k0 < b.to)); level = stage >= 2 ? stage - 1 : 0; mode = "home"; render(); };
   if (mode === "motiv" || mode === "intro") return go();
   const m = document.createElement("div"); m.className = "pmodal";
   m.innerHTML = `<div class="pcard"><h2 style="border:0;padding:0">Darsdan chiqasizmi?</h2><p>Bu darsni keyin boshidan boshlaysiz.</p>
@@ -2312,6 +2336,9 @@ const yulduzlar = n => `<span class="stars">${"★".repeat(n)}<i>${"★".repeat(
 function tuman(map) {
   let f = map.querySelector(".tuman"); if (!f) { f = document.createElement("div"); f.className = "tuman"; map.appendChild(f); }
   const r = map.getBoundingClientRect(), nodes = [...map.querySelectorAll(".node")];
+  // soya ekranning to'liq eniga (yozuv hajmi kattalashtirilganda 100vw noto'g'ri chiqardi)
+  const br = document.body.getBoundingClientRect(), ms = r.width / map.offsetWidth || 1;
+  map.style.setProperty("--chap", (br.left - r.left) / ms + "px"); map.style.setProperty("--eni", br.width / ms + "px");
   // rasm xaritadan chetga chiqib qolsa (yarmi kesilib qorong'u ko'rinardi) — ichkariga suriladi
   map.querySelectorAll(".place").forEach(p => { p.style.marginLeft = ""; const b = p.getBoundingClientRect();
     if (b.left < r.left + 6) p.style.marginLeft = (r.left + 6 - b.left) + "px"; else if (b.right > r.right - 6) p.style.marginLeft = (r.right - 6 - b.right) + "px"; });
@@ -2397,7 +2424,7 @@ function confetti(n = 40) {
   st.textContent = `
     :root { --mapsvg:${svg(mapTop)}; --mapriver:${svg(mapRiver)}; }
     /* Canva "7-dars" oxirgi 2 sahifasi: naqsh fonda (xira), harflar tepada */
-    body { background:linear-gradient(rgba(250,246,234,.72),rgba(250,246,234,.72)), url("img/naqsh-tile.png") center top/600px 150px repeat, linear-gradient(180deg,#fbf7ea,#ebe6d6) !important; background-attachment:fixed !important; background-color:#f3eee0 !important; }
+    body { background:linear-gradient(rgba(250,246,234,.72),rgba(250,246,234,.72)), url("img/naqsh-tile.png") center top/600px 143px repeat, linear-gradient(180deg,#fbf7ea,#ebe6d6) !important; background-attachment:fixed !important; background-color:#f3eee0 !important; }
     #bgletters { display:none !important; }
     body::after { display:none !important; }
     .topband { display:none; }
@@ -2460,8 +2487,8 @@ function confetti(n = 40) {
     /* «Ilm — nur»: o'tilmagan darslar qorong'uda, o'tilganlari yorqin; navbatdagi dars nur bilan yorishadi */
     .map { position:relative; }
     .map .place:not(.plock) { z-index:4; }  /* ochiq rasmlar soyadan yuqorida: o'zi yorug', atrofi qorong'u */
-    .map .soya { position:absolute; left:calc(50% - 50vw); width:100vw; top:0; z-index:2; pointer-events:none; background:rgba(6,14,26,.55); }
-    .map .tuman { position:absolute; left:calc(50% - 50vw); width:100vw; top:calc(var(--tuman, 0px) - 30px); bottom:-20px; z-index:3; pointer-events:none;
+    .map .soya { position:absolute; left:var(--chap, 0); width:var(--eni, 100%); top:0; z-index:2; pointer-events:none; background:linear-gradient(to bottom, rgba(6,14,26,0) 0, rgba(6,14,26,.55) 70px, rgba(6,14,26,.55) calc(100% - 90px), rgba(6,14,26,0) 100%); }
+    .map .tuman { position:absolute; left:var(--chap, 0); width:var(--eni, 100%); overflow:hidden; top:calc(var(--tuman, 0px) - 90px); bottom:-20px; z-index:3; pointer-events:none;
       background:linear-gradient(to bottom, rgba(6,14,26,0) 0, rgba(6,14,26,.6) 90px, rgba(6,14,26,.82) 220px, rgba(6,14,26,.88) 100%);
       transition:top 1.6s ease-out; }
     .map .tuman::before { content:""; position:absolute; inset:0; opacity:.35; background:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.08), transparent 40%), radial-gradient(ellipse at 75% 55%, rgba(255,255,255,.06), transparent 45%);
@@ -2486,7 +2513,7 @@ function confetti(n = 40) {
     .pcard { position:relative; max-width:380px; width:100%; background:#fffdf5; border-radius:24px; padding:22px 20px 18px; text-align:center;
              border:2px solid #c9a227; box-shadow:0 20px 40px -10px rgba(0,0,0,.5); animation:pop .35s cubic-bezier(.3,1.6,.5,1); }
     .pcard h2 { border:0; padding:0; margin:6px 0; } .pcard p { color:#3c463f; font-size:16px; text-align:left; line-height:1.5; }
-    .pcard { max-height:88vh; overflow-y:auto; }
+    .pcard { max-height:calc(88vh / var(--z, 1)); overflow-y:auto; }
     .pemoji { font-size:72px; animation:bob2 2.4s ease-in-out infinite; }
     @keyframes bob2 { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-8px) rotate(5deg); } }
     @keyframes pop { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
@@ -2579,7 +2606,7 @@ function confetti(n = 40) {
     .psk { filter:grayscale(1) contrast(1.9) brightness(1.12) sepia(.35); mix-blend-mode:multiply;
       -webkit-mask:radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%); mask:radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%); }
     .pcol { display:block; width:100%; height:100%; object-fit:cover; border-radius:16px; border:0; box-shadow:0 10px 22px -10px rgba(0,0,0,.55); }
-    .place:has(.pcol) { width:150px !important; height:118px !important; } .place:has(.pcol) .pe { width:150px !important; height:118px !important; }
+    .place:has(.pcol) { width:min(134px, calc(134px / var(--z, 1))) !important; height:min(88px, calc(88px / var(--z, 1))) !important; top:-8px !important; } .place:has(.pcol) .pe { width:min(134px, calc(134px / var(--z, 1))) !important; height:min(88px, calc(88px / var(--z, 1))) !important; }  /* mavzu nomi va raqamini to'smasin */
     .place.plock .pcol { filter:grayscale(1); }
     /* imtihon: savolning o'zi oq to'rtburchakda */
     body.examMode h2, body.qMode h2 { background:#fff; border:2px solid #00241a !important; border-left-width:2px !important; border-radius:26px; text-align:center; padding:14px 16px !important;
@@ -2719,10 +2746,10 @@ function confetti(n = 40) {
     html body.lv-C1 { background:radial-gradient(circle at 12% 8%, rgba(28,63,138,.35) 0, transparent 34%), radial-gradient(circle at 92% 30%, rgba(28,63,138,.22) 0, transparent 32%), radial-gradient(circle at 20% 85%, rgba(28,63,138,.25) 0, transparent 36%), linear-gradient(180deg,#eff2fa 0%,#ffffff 100%) !important; background-attachment:fixed !important; }
     html body.lv-C2 { background:radial-gradient(circle at 12% 8%, rgba(43,43,46,.35) 0, transparent 34%), radial-gradient(circle at 92% 30%, rgba(43,43,46,.22) 0, transparent 32%), radial-gradient(circle at 20% 85%, rgba(43,43,46,.25) 0, transparent 36%), linear-gradient(180deg,#f1f1f1 0%,#ffffff 100%) !important; background-attachment:fixed !important; }
     html body[class*="lv-"]::after { opacity:.28 !important; }
-    .map { background:none !important; border:0 !important; box-shadow:none !important; margin:0 !important; padding:40px 0 30px !important; border-radius:0 !important; }
+    .map { background:none !important; border:0 !important; box-shadow:none !important; margin:0 !important; padding:40px 0 30px !important; border-radius:0 !important; overflow:visible !important; }
     .trip { margin:-4px 0 8px; font-size:16px; font-weight:700; color:#3a2a10 !important; text-align:center; padding:10px 14px; border-radius:18px;
       background:rgba(255,253,245,.94); border:1.5px solid #c9a227; box-shadow:0 8px 18px -12px rgba(0,0,0,.45); }
-    html body p.trip { color:#3a2a10 !important; } .trip b { background:#0f6b45; color:#fff; border-radius:50%; padding:0 6px; font-family:system-ui; }
+    html body p.trip { color:#3a2a10 !important; } .trip b { background:#0f6b45; color:#fff; border-radius:999px; padding:1px 10px 2px; display:inline-block; line-height:1.35; text-shadow:none; font-family:system-ui; }
     .win { text-align:center; margin:8px 0 6px; }
     #xaritaBtn { display:none; position:fixed; top:10px; right:10px; z-index:15; width:46px; height:46px; border-radius:50%; font-size:24px; padding:0;
       border:2px solid #f5c542; background:#14361f; box-shadow:0 3px 10px rgba(0,0,0,.35); animation:pish 2.4s infinite ease-in-out; }
@@ -2787,7 +2814,7 @@ function confetti(n = 40) {
     #fonMenyu button { text-align:left; padding:9px 12px; border-radius:11px; font-size:15px; border:0; background:transparent; color:#2a2418; }
     #fonMenyu button.on { background:#14361f; color:#f3dc8f; font-weight:700; }
     .dunyo, .film { position:fixed; inset:0; z-index:30; display:grid; place-items:center; background:rgba(5,11,22,.6); }
-    .dn-kar { width:min(440px,94vw); max-height:92vh; overflow:auto; background:#fbf3df; border-radius:18px; padding:14px; box-sizing:border-box; }
+    .dn-kar { width:min(440px, calc(94vw / var(--z, 1))); max-height:calc(92vh / var(--z, 1)); overflow:auto; background:#fbf3df; border-radius:18px; padding:14px; box-sizing:border-box; }
     .dn-bosh { display:flex; justify-content:space-between; align-items:center; font-size:18px; } .dn-bosh .o { padding:4px 10px; }
     .dn-iz { margin:6px 0 10px; }
     .dn-map { position:relative; aspect-ratio:1024/666; border-radius:14px; overflow:hidden;
@@ -2803,7 +2830,7 @@ function confetti(n = 40) {
     .dn-uz { margin:10px 0 4px; font-size:13px; } .dn-uz span { white-space:nowrap; }
     .dn-list { columns:2; column-gap:30px; font-size:13px; margin:8px 0; padding-left:22px; } .dn-list li { break-inside:avoid; }
     .dn-list .yopiq { opacity:.45; } .dn-list .joriy { font-weight:700; color:#7a4fb0; } .dn-list em { color:#c97b0a; font-style:normal; }
-    .film .fl-s { position:relative; width:min(420px,94vw); height:min(560px,88vh); border-radius:22px; overflow:hidden; color:#fff8e1; text-align:center;
+    .film .fl-s { position:relative; width:min(420px, calc(94vw / var(--z, 1))); height:min(560px, calc(88vh / var(--z, 1))); border-radius:22px; overflow:hidden; color:#fff8e1; text-align:center;
       display:flex; flex-direction:column; justify-content:flex-end; padding:22px; box-sizing:border-box; background:linear-gradient(#0f2340,#1d3b2a); }
     .fl-0 { background:radial-gradient(circle at 50% 35%,#ffcf6b,#b5651d 40%,#2a1608 85%) !important; }
     .fl-1 { background:linear-gradient(#2b2f3a,#0b0d12) !important; } .fl-2 { background:radial-gradient(circle at 50% 40%,#3b4a6b,#0d1424) !important; }
@@ -2814,7 +2841,7 @@ function confetti(n = 40) {
     .fl-1 .fl-tuman { animation:flTuman 3s ease-in forwards; }
     .fl-3 .fl-tuman { opacity:1; animation:flTuman 2.5s ease-out reverse forwards; }
     .fl-n { display:flex; gap:6px; justify-content:center; margin-bottom:12px; } .fl-n i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.35); } .fl-n i.on { background:#f5c542; }
-    .film { padding-bottom:calc(84px + env(safe-area-inset-bottom)); box-sizing:border-box; } .film .fl-s { height:min(560px, calc(100vh - 110px - env(safe-area-inset-bottom))); }  /* pastki panel yozuvni yopmasin */
+    .film { padding-bottom:calc(84px + env(safe-area-inset-bottom)); box-sizing:border-box; } .film .fl-s { height:min(560px, calc(100vh / var(--z, 1) - 110px - var(--st) - env(safe-area-inset-bottom))); }  /* pastki panel yozuvni yopmasin */
     .film .fl-v { padding:0; background:#000 !important; } .fl-v video { width:100%; height:100%; object-fit:contain; }
     .utepa { display:flex; align-items:center; justify-content:center; gap:10px; margin:8px 0 4px; }
     /* o'yindagi qahramon kartasi (Instagram "Ustozlarimiz bilan tanishing" videosidagidek): ‹ › bosilganda siljib kiradi */
@@ -2834,7 +2861,7 @@ function confetti(n = 40) {
     .utepa { position:relative; display:block !important; margin:6px -6px 4px !important; }
     .utepa > .ut-o { position:absolute; top:128px; z-index:3; } .utepa > .ut-l { left:0; } .utepa > .ut-r { right:0; }
     .utepa .ut-m { margin:0 auto; padding-top:4px; } .ut-m .usvg.usp { width:105px !important; height:210px !important; margin:0 auto !important; }
-    .utepa .ut-gap { top:4px; bottom:auto !important; left:auto; right:calc(50% - 160px); transform:none; width:118px; font-size:11.5px; padding:5px 7px; }
+    .utepa .ut-gap { top:4px; bottom:auto !important; left:auto; right:max(4px, calc(50% - 160px)); transform:none; width:118px; font-size:11.5px; padding:5px 7px; }
     .utepa .ut-gap::after { left:-8px; top:18px; bottom:auto; margin:0; border:7px solid transparent; border-right-color:#e0b040; border-left:0; }
     .utepa .ut-qulf { top:auto !important; bottom:150px; right:auto !important; left:calc(50% - 98px); }
     .ut-qulf { position:absolute; top:44px; right:22px; font-size:22px; background:rgba(0,0,0,.55); border-radius:50%; width:36px; height:36px; display:grid; place-items:center; border:2px solid #e0b040; }
@@ -3251,7 +3278,7 @@ const shriftK = () => { const v = +store.get("shrift", 1); return SHRIFT.include
 // 2026-12-19 (Galaxy S22): telefonda katta shrift yoqilsa Android WebView matnni o'zi kattalashtiradi (textZoom) va sahifa sig'may qoladi —
 // shu kattalashuvni o'lchab, ilova o'lchamini qaytaramiz; o'quvchi xohlasa profildagi «Yozuv hajmi» bilan o'zi kattalashtiradi
 const tizimShrift = (() => { try { const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;font-size:100px"; document.documentElement.appendChild(p); const r = parseFloat(getComputedStyle(p).fontSize) / 100; p.remove(); return r > 1.05 && r < 3 ? r : 1; } catch { return 1; } })();
-const shriftQoy = () => { const z = shriftK() / tizimShrift; document.documentElement.style.zoom = Math.abs(z - 1) < .01 ? "" : String(Math.round(z * 1000) / 1000); };
+const shriftQoy = () => { const z = shriftK() / tizimShrift; document.documentElement.style.zoom = Math.abs(z - 1) < .01 ? "" : String(Math.round(z * 1000) / 1000); document.documentElement.style.setProperty("--z", Math.round(z * 1000) / 1000); };  // --z: vw/vh ham zoom'ga ko'payadi, oynalar shunga bo'linadi
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".shr-btn"); if (!b) return;
   const j = Math.max(0, Math.min(SHRIFT.length - 1, SHRIFT.indexOf(shriftK()) + +b.dataset.d)); store.set("shrift", SHRIFT[j]); shriftQoy();
   const q = document.getElementById("shrQ"); if (q) q.textContent = Math.round(SHRIFT[j] * 100) + "%"; });
@@ -22842,7 +22869,7 @@ function ustozYol() {
   if (!map || !cur) return;
   const nm = n => +(n.dataset.k ?? n.dataset.j), jn = nm(cur);  // darslarda data-k, bo'lim mavzularida data-j
   const k = ustozTanlangan(), joy = n => { const r = n.closest(".node-row"), x = parseFloat(r.style.getPropertyValue("--x")), w = map.clientWidth;
-    const px = x / 100 * w + (x >= 50 ? 46 : -106); return [Math.max(4, Math.min(w - 64, px)), r.offsetTop + r.offsetHeight / 2 - 60]; };
+    const px = x / 100 * w + (x >= 50 ? 46 : -106); return [Math.max(4, Math.min(w - 64, px)), r.offsetTop + n.offsetTop + n.offsetHeight - 92]; };  // oyog'i tugun bilan teng — mavzu nomini to'smaydi
   const u = document.createElement("div"); u.className = "ust"; u.innerHTML = `<div class="uf ${USTOZLAR[k][5] ? "spr" : ""}">${ustozSvg(k)}</div><div class="ut-gap"></div>`;
   const key = "ustozJoy" + (bolim != null && level ? `b${level}-${bolim}` : stage), old = store.get(key, null), oldN = old != null && [...map.querySelectorAll(".node")].find(n => nm(n) === old), [x, y] = joy(cur);
   const qoy = ([a, b]) => { u.style.left = a + "px"; u.style.top = b + "px"; const g = u.querySelector(".ut-gap"), l = a - 60; g.style.marginLeft = Math.max(6, Math.min(map.clientWidth - 186, l)) - l + "px"; };  // gap pufagi chetda kesilmasin
@@ -22893,7 +22920,7 @@ function bolimScreen() {
           <button class="node ${won ? "won" : open ? "cur" : "lock"}" data-j="${j}" ${open ? "" : "disabled"}><span class="num">${j + 1}</span>${won && won.n ? yulduzlar(starsOf(won.ball, won.n)) : open || won ? "" : `<span class="lk">🔒</span>`}</button>
           <div class="nlabel">${name}${uzli && uz ? `<br><span class="ar">${ar}</span>` : ""}${bolim === 1 && won && NAHV_KUCH[level] && NAHV_KUCH[level][j] ? `<span class="nkuch">⚡ ${NAHV_KUCH[level][j]}</span>` : ""}</div>${(() => {
             // nahvda har mavzuga shaharning bitta tarixiy joyi ("!" — haqiqiy suratlar)
-            const S = UZ_SHAHAR[level], pk = S && S[0] + j;
+            const S = UZ_SHAHAR[level], pk = bolim === 6 ? ({ 2: "s" + (31 + j), 3: "x" + (21 + j), 4: "b" + (33 + j % 10) })[level] : S && S[0] + j;  // sarfda — shu shaharlarning nahvda chiqmagan joylari
             // 2026-11-22: insho/lug'at/tarkib/muhodasa — sarlavhadagi davlat bo'ylab sayohat: har mavzuda shu davlatning bitta joyi (PLACES: surat + ma'lumot)
             const dv = bolim !== 1 && bolimDavlat(bolim, level), DP = dv && DAVLAT_PLACES[dv.n];
             if (DP && DP.length) {
@@ -22901,7 +22928,7 @@ function bolimScreen() {
               return `<button class="place ${ok ? "" : "plock"}" data-pl="${k}" ${ok ? "" : "disabled"} style="left:${Math.min(82, Math.max(18, x >= 50 ? x - 42 : x + 42))}%">
                 <span class="pe">${img ? `<img class="pcol" src="${img}" alt="" loading="lazy">` : PLACES[k][0]}</span><b>!</b></button>`;
             }
-            if (bolim !== 1 || !UZJOY[pk]) return "";
+            if (bolim !== 1 && bolim !== 6 || !UZJOY[pk]) return "";
             const ok = won || TEST, img = (UZFOTO[pk] || [])[0];
             return `<button class="place ${ok ? "" : "plock"}" data-uz="${pk}" ${ok ? "" : "disabled"} style="left:${Math.min(82, Math.max(18, x >= 50 ? x - 42 : x + 42))}%">
               <span class="pe">${img ? `<img class="pcol" src="${img}" alt="" loading="lazy">` : "🕌"}</span><b>!</b></button>`;
@@ -29099,8 +29126,9 @@ function lugatDars(lv, j) {
       <div class="fb" id="fb"></div><button class="main" id="nx" disabled>Keyingi</button>`;
     $.querySelector("#lx").onclick = yopish;
     if (t === 2) {
-      const yoz = () => setTimeout(() => { const pl = $.querySelector("#pl"); if (ovozXato && pl && !$.querySelector("#ovyoz")) pl.insertAdjacentHTML("afterend", `<div id="ovyoz" class="big ar">${w.ar}</div><p class="lg-s">Ovoz chiqmadi — so'zni o'qib, ma'nosini tanlang</p>`); }, 3200);
-      $.querySelector("#pl").onclick = () => { say(w.ar); yoz(); }; setTimeout(() => say(w.ar), 300); yoz();
+      const pl = $.querySelector("#pl");  // aynan shu savolning tugmasi: o'quvchi keyingi savolga o'tib ketsa, eski so'z yangi savolga yozilmaydi
+      const yoz = () => setTimeout(() => { if (ovozXato && pl.isConnected && !$.querySelector("#ovyoz")) pl.insertAdjacentHTML("afterend", `<div id="ovyoz" class="big ar">${w.ar}</div><p class="lg-s">Ovoz chiqmadi — so'zni o'qib, ma'nosini tanlang</p>`); }, 3200);
+      pl.onclick = () => { say(w.ar); yoz(); }; setTimeout(() => pl.isConnected && say(w.ar), 300); yoz();
     }
     $.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
       // 2026-12-09 (Shodiya): xato so'z oxirida faqat BIR marta qayta so'raladi — test cheksiz cho'zilmasin
@@ -29412,7 +29440,7 @@ function hxHarf(k) {
     <p class="tk-n">Shaklni bosing — pastda shu shaklni yozib mashq qilasiz</p>
     ${ul ? "" : `<p class="tk-n">Bu harf chapdagi harfga ulanmaydi, shuning uchun boshida va o'rtada alohida shaklda yoziladi.</p>`}
     <div class="fb ok" style="text-align:left">✍️ ${tip}</div>
-    ${HX_VIDEO[c] ? `<p><b>🎬 Video dars</b> <small>(nasx xati, oddiy ruchka bilan)</small></p><div class="video" style="padding:0;overflow:hidden"><iframe src="https://www.youtube.com/embed/${HX_VIDEO[c]}?rel=0&playsinline=1" loading="lazy" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>` : ""}
+    ${HX_VIDEO[c] ? `<p><b>🎬 Video dars</b> <small>(nasx xati, oddiy ruchka bilan)</small></p><div class="video" style="padding:0;overflow:hidden"><iframe src="${ytSrc(HX_VIDEO[c])}" loading="lazy" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>` : ""}
     ${vq ? `<p><b>📄 Yozuv varag'i</b> <small>(${vq}-varaq)</small></p>
       <img src="husnixat/${vq}.jpg" alt="" loading="lazy" onclick="betOch(this.src)" style="width:100%;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:zoom-in;display:block">
       <p class="tk-n">Varaqni chop eting yoki daftarga har so'zni 3 qatordan ko'chirib yozing, rasmini ustozga yuboring</p>
@@ -29639,7 +29667,7 @@ const TEST_SARF = { 2: {
 function sarfVideo(i, lv) {
   const [id, nom, izoh] = VIDEO_SARF[lv][i];
   $.innerHTML = `<button class="back"><span>‹</span> Sarf</button><h2>${i + 1}-dars. ${nom}</h2>
-    <div class="video" style="padding:0;overflow:hidden"><iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="video" style="padding:0;overflow:hidden"><iframe src="${ytSrc(id)}" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
     <p class="ar" style="text-align:center;font-size:20px">${izoh}</p>
     <button class="main" id="vTayyor" style="margin:16px 0 120px">Ko'rdim ✓</button>`;
   $.querySelector(".back").onclick = () => render();
@@ -29648,7 +29676,7 @@ function sarfVideo(i, lv) {
 function videoDars(i, lv = 1) {
   const [id, nom, izoh] = vL(lv)[i];
   $.innerHTML = `<button class="back"><span>‹</span> Nahv</button><h2>${i + 1}-dars. ${nom}</h2>
-    <div class="video" style="padding:0;overflow:hidden"><iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="video" style="padding:0;overflow:hidden"><iframe src="${ytSrc(id)}" style="width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
     <p class="ar" style="text-align:center;font-size:20px">${izoh}</p>
     <button class="main" id="vTayyor" style="margin:16px 0 120px">Ko'rdim ✓</button>`;
   $.querySelector(".back").onclick = () => render();
@@ -29707,11 +29735,12 @@ function nahvTest(i, q = 0, ball = 0, lv = 1, b = 1) {  // b: 1 — nahv, 6 — 
   const [s, to, xa] = T[q], { o, a } = opt(to, xa, s.length * 7 + q * 3 + i);  // javob o'rni aralash (A,B,C,D ketma-ket emas)
   $.innerHTML = `<button class="back"><span>‹</span> ${V[i][1]}</button><p style="color:#777;margin:4px 0">Test · ${q + 1} / ${T.length}</p><h2 style="font-size:20px">${s}</h2>
     <div style="display:grid;gap:10px">${o.map((x, k) => `<button class="o${/[؀-ۿ]/.test(x) ? " ar" : ""}" data-k="${k}" style="font-size:${/[؀-ۿ]/.test(x) ? 24 : 17}px">${x}</button>`).join("")}</div>`;
+  window.scrollTo(0, 0);
   $.querySelector(".back").onclick = video;
   $.querySelectorAll("[data-k]").forEach(t => t.onclick = () => {
     const k = +t.dataset.k, yes = k === a;
-    $.querySelectorAll("[data-k]").forEach(x => { x.disabled = true; if (+x.dataset.k === a) x.style.background = "#c8f0d0"; });
-    if (!yes) { t.style.background = "#f6c9c9"; XATOLAR.push(s); }
+    $.querySelectorAll("[data-k]").forEach(x => { x.disabled = true; if (+x.dataset.k === a) x.classList.add("ok"); });
+    if (!yes) { t.classList.add("bad"); XATOLAR.push(s); }
     setTimeout(() => nahvTest(i, q + 1, ball + (yes ? 1 : 0), lv, b), 900);
   });
 }
@@ -29861,9 +29890,10 @@ const KITOB = Object.fromEntries(Object.entries(KITOB_N).map(([n, c]) => [n, Arr
 // kitob betini to'liq ekranda ochish: barmoq bilan kattalashtirish va surish mumkin, × yoki fon bosilsa yopiladi
 function betOch(src) {
   const o = document.createElement("div");
-  o.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);overflow:auto;touch-action:pan-x pan-y pinch-zoom;display:flex;align-items:center";
-  o.innerHTML = `<img src="${src}" alt="" style="width:100%;height:auto;display:block"><button style="position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:24px;line-height:1">×</button>`;
-  o.onclick = e => { if (e.target !== o.querySelector("img")) o.remove(); };
+  o.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);overflow:auto;touch-action:pan-x pan-y pinch-zoom;display:flex";
+  o.innerHTML = `<img src="${src}" alt="" style="width:100%;height:auto;display:block;flex:none;margin:auto 0"><button style="position:fixed;top:calc(12px + var(--st));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:24px;line-height:1">×</button>`;
+  o.onclick = e => { const im = o.querySelector("img"); if (e.target !== im) return o.remove();  // rasm bosilsa 2,2 baravar kattalashadi, yana bosilsa qaytadi
+    const k = im.style.width === "100%", x = e.offsetX / im.offsetWidth, y = e.offsetY / im.offsetHeight; im.style.width = k ? "220%" : "100%"; if (k) { o.scrollLeft = x * im.offsetWidth - o.clientWidth / 2; o.scrollTop = y * im.offsetHeight - o.clientHeight / 2; } };
   document.body.appendChild(o);
 }
 // 2026-11-24 (rahbar): Miftah darslarida «Bu darsdan nimani olaman?» — boshida maqsad, oxirida solishtirish, hammasi daftarda yig'iladi
@@ -29884,7 +29914,7 @@ function intro() {
       <b style="font-size:20px">HOBBI</b><span style="flex:1"></span><span class="pill">🔥 ${streak} kun</span></div>
     <h1>${LESSON.title}</h1>
     ${LESSON.yt
-      ? LESSON.yt.map((id, k) => `${LESSON.yt.length > 1 ? `<p><b>${k + 1}-qism</b></p>` : ""}<div class="video" style="padding:0;overflow:hidden"><iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`).join("")
+      ? LESSON.yt.map((id, k) => `${LESSON.yt.length > 1 ? `<p><b>${k + 1}-qism</b></p>` : ""}<div class="video" style="padding:0;overflow:hidden"><iframe src="${ytSrc(id)}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`).join("")
       : `<div class="video">▶️<br>${LESSON.video}</div>`}
     ${(KITOB[LESSON.n] && !LESSON.exam ? KITOB[LESSON.n] : []).map(src => `<p><b>📖 Kitobdagi beti</b></p><img src="${src}" alt="" loading="lazy" onclick="betOch(this.src)" style="cursor:zoom-in;width:100%;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.15);margin-bottom:10px" onerror="this.previousElementSibling.remove();this.remove()">`).join("")}
     ${({ 128: [HX_IMLO[0]] }[LESSON.n] || []).map(([sar, Q]) => `<details class="fb ok" style="text-align:left"><summary><b>${sar}</b></summary><ol style="margin:8px 0 0 18px;padding:0;line-height:1.6">${Q.map(q => `<li>${q}</li>`).join("")}</ol></details>`).join("")}
@@ -29896,7 +29926,7 @@ function intro() {
     const mq = document.getElementById("mq");
     if (mq) { const v = mq.value.trim(); if (v.length < 3) { mq.style.borderColor = "#c0392b"; mq.focus(); mq.placeholder = "Avval maqsadingizni yozing — dars oxirida solishtirasiz"; return; } store.set("maqsad-" + LESSON.n, { ...store.get("maqsad-" + LESSON.n, {}), oldin: v, at: Date.now() }); }
     mode = "steps"; i = 0; render(); };
-  document.getElementById("back").onclick = () => { const k0 = LESSONS.indexOf(LESSON); level = 0; stage = Math.max(0, BOSQICHLAR.findIndex(b => k0 < b.to)); mode = "home"; render(); };
+  document.getElementById("back").onclick = () => { const k0 = LESSONS.indexOf(LESSON); stage = Math.max(0, BOSQICHLAR.findIndex(b => k0 < b.to)); level = stage >= 2 ? stage - 1 : 0; mode = "home"; render(); };
 }
 
 function feedback(ok, extra) {
@@ -30330,11 +30360,11 @@ function qollanmaTekshir(majburiy) {
     const pastda = !r || r.top > innerHeight / 2;
     ov.innerHTML = `<div style="position:fixed;inset:0;z-index:9998;${r ? "" : "background:rgba(0,0,0,.55)"}"></div>
       ${r ? `<div style="position:fixed;z-index:9999;left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;border-radius:14px;box-shadow:0 0 0 4px #ffd54f,0 0 0 9999px rgba(0,0,0,.55);pointer-events:none;transition:all .25s"></div>` : ""}
-      <div style="position:fixed;z-index:10000;left:10px;right:10px;${pastda ? "top:14px" : "bottom:14px"};display:flex;align-items:flex-end;gap:6px;max-width:520px;margin:0 auto">
+      <div style="position:fixed;z-index:10000;left:10px;right:10px;${pastda ? "top:calc(14px + var(--st))" : "bottom:14px"};display:flex;align-items:flex-end;gap:6px;max-width:520px;margin:0 auto">
         <div class="qol-ustoz" style="width:92px;height:170px;flex:none;position:relative;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))">${ustozSvg(ustozTanlangan())}</div>
-        <div style="background:#fffdf6;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:17px;line-height:1.5;color:#1f2a44;flex:1">
+        <div style="background:#fffdf6;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:17px;line-height:1.5;color:#1f2a44;flex:1;min-width:0">
           <div class="qol-matn">${matn}</div>
-          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center">
             <small style="opacity:.6">${n + 1} / ${Q.length}</small><span style="flex:1"></span>
             <button class="o" id="qolSkip" style="padding:8px 12px;font-size:15px">O'tkazib yuborish</button>
             <button class="main" id="qolNx" style="width:auto;margin:0;padding:8px 18px;font-size:16px">${n + 1 < Q.length ? "Keyingi ›" : "Tushunarli ✓"}</button></div></div></div>`;
@@ -30407,6 +30437,53 @@ const YONALISH = { 6: "sarf", 0: "darslar", 2: "insho", 3: "lug'at", 4: "tarkib"
 const bolimDavlat = (b, lv) => MARSHRUT.find(d => d.lv === lv && d.b === b);  // yo'nalish sahifasi sarlavhasi uchun
 // 2026-11-22: bo'lim sayohati — davlat → PLACES indekslari (surat FOTO/AI + ma'lumot). A1 to'ldirildi; boshqa davlatlar keyin qo'shiladi
 const DAVLAT_PLACES = { "Tunis": [213, 214, 215, 216, 217], "Liviya": [220, 221], "Misr": [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 49, 50], "Sudan": [223, 10] };
+// 2027-01-02: qolgan davlatlar ham ulandi — tayyor joylar PLACES'dan, YANGI_JOY'da ishlatilmay yotganlari oxiriga qo'shiladi (eski raqamlar siljimaydi)
+const TURKIYA_JOY = [
+  ["🏰","Istanbul · To'pqopi saroyi","Usmonli sultonlari to'rt asrga yaqin yashagan saroy. Hozir muzey, unda sultonlar xazinasi va muqaddas omonatlar saqlanadi."],
+  ["🏮","Istanbul · Yopiq bozor","Dunyodagi eng katta va eng qadimgi yopiq bozorlardan biri. Unda 4000 ga yaqin do'kon bor."],
+  ["🌉","Istanbul · Bosfor bo'g'ozi","Osiyo bilan Yevropani ajratib turgan bo'g'oz. Istanbul ikki qit'ada joylashgan shahar."],
+  ["🎈","Kapadokiya","Qo'ziqoringa o'xshash qoyalar va yer osti shaharlari bilan mashhur vodiy. Tongda osmonga havo sharlari ko'tariladi."],
+  ["♨️","Pamukkale","Issiq buloqlar hosil qilgan oppoq tosh zinapoyalar. Nomi turkcha «paxta qal'a» degani."],
+  ["🕌","Edirna · Salimiya masjidi","Me'mor Sinon o'zining eng mohir ishi deb bilgan masjid. U 16-asrda qurilgan."],
+  ["🕌","Bursa · Ulu jome","20 gumbazli masjid, 14-asr oxirida qurilgan. Devorlari ulkan xattotlik yozuvlari bilan bezatilgan."],
+  ["💚","Konya · Mavlono maqbarasi","Jaloliddin Rumiy dafn etilgan joy. Yashil gumbazi shaharning ramzi."],
+];
+const TURKMAN_JOY = [
+  ["🔥","Darvoza gaz krateri","Qoraqum cho'lida yarim asrdan beri yonib turgan gaz krateri. Uni «Jahannam darvozasi» deb ham atashadi."],
+  ["🏜️","Qoraqum cho'li","Mamlakatning katta qismini egallagan cho'l. Nomi «qora qum» degani."],
+  ["🧱","Niso qal'asi","Ashxobod yaqinidagi qadimiy Parfiya shahri xarobalari. U YUNESKO ro'yxatida."],
+  ["🐎","Axalteka otlari","Junining tillarang yaltirashi bilan mashhur qadimiy ot zoti. U mamlakat gerbida tasvirlangan."],
+  ["🧶","Turkman gilami","Qo'lda to'qiladigan qizil gilamlar. Har bir qabilaning o'z naqshi bor, ular bayroqda ham tasvirlangan."],
+];
+const LIVIYA_JOY = [
+  ["🏛️","Sabrata","Dengiz bo'yidagi qadimiy Rim shahri. Uch qavatli teatri yaxshi saqlangan."],
+  ["🏛️","Kirena (Shahhot)","Yunonlar asos solgan qadimiy shahar xarobalari. U YUNESKO ro'yxatida."],
+  ["🏰","Tarobulus · Qizil qal'a","Poytaxt Tarobulusning eski shahri yonidagi qal'a. U asrlar davomida shaharni dengizdan himoya qilgan."],
+  ["🎨","Akakus tog'lari","Sahroi Kabirdagi qoyalarga ming yillar oldin chizilgan rasmlar. Ularda jirafa va fillar ham bor."],
+  ["🌴","Ubori ko'llari","Qum tepalar orasidagi sho'r ko'llar. Atrofida xurmo daraxtlari o'sadi."],
+];
+const INDONEZIYA_JOY = [
+  ["🕌","Jakarta · Istiqlol masjidi","Janubi-sharqiy Osiyodagi eng katta masjid. «Istiqlol» arabcha «mustaqillik» degani — masjid mamlakat mustaqilligi sharafiga qurilgan."],
+  ["🗼","Jakarta · Milliy yodgorlik (Monas)","132 metrlik minora — Indoneziya mustaqilligi ramzi. Tepasidagi mash'al oltin bilan qoplangan."],
+  ["🕌","Banda-Acheh · Bayturrahmon masjidi","Qora gumbazli mashhur masjid. 2004-yilgi sunamida atrofidagi binolar vayron bo'lgan, masjid esa saqlanib qolgan."],
+  ["🕌","Demak · Buyuk masjid","Yava orolidagi eng qadimgi masjidlardan biri, 15-asrda qurilgan. Tomi gumbazsiz, uch qavatli yog'ochdan."],
+  ["🗿","Borobudur","Yava orolidagi dunyodagi eng katta buddaviylik ibodatxonasi, 9-asrda qurilgan. U YUNESKO ro'yxatida."],
+  ["🏛️","Prambanan","9-asrda qurilgan hind ibodatxonalari majmuasi. Eng baland minorasi 47 metr."],
+  ["🌋","Bromo vulqoni","Sharqiy Yavadagi faol vulqon. Sayyohlar quyosh chiqishini ko'rish uchun tong otmasdan tepaga chiqishadi."],
+  ["🏞️","Toba ko'li","Sumatradagi ulkan ko'l. U qadimiy vulqon otilishidan qolgan chuqurlikda paydo bo'lgan."],
+  ["🦎","Komodo milliy bog'i","Dunyodagi eng katta kaltakesak — komodo varani yashaydigan orollar. U 3 metrgacha o'sadi."],
+  ["🏝️","Roja Ampat orollari","Papua yaqinidagi orollar. Bu yer dengizi marjon va baliq turlariga dunyoda eng boy joylardan."],
+  ["🌾","Bali · Jatiluvih guruchzorlari","Tog' yonbag'irlariga zinapoya qilib ekilgan guruch dalalari. Suv taqsimlash usuli — subak — YUNESKO ro'yxatida."],
+  ["🎨","Batik matosi","Mum bilan naqsh chizib bo'yaladigan an'anaviy mato. Indoneziya batigi YUNESKO ro'yxatiga kiritilgan."],
+];
+(() => {
+  const ket = (a, n) => Array.from({ length: n }, (_, i) => a + i), yangi = L => (L || []).map(j => PLACES.push(j) - 1);
+  Object.assign(DAVLAT_PLACES, {
+    "BAA": ket(146, 30), "Saudiya Arabistoni": ket(176, 30), "Iroq": ket(116, 30), "Suriya": [...ket(86, 14), ...ket(236, 6)], "Livan": [...ket(100, 16), ...ket(242, 6)],
+    "Qatar": [228, 229, ...yangi(YANGI_JOY[9])], "Bahrayn": [230, 231, ...yangi(YANGI_JOY[10])], "Turkiya": [...yangi(YANGI_JOY[20]), ...yangi(TURKIYA_JOY)], "Turkmaniston": [...yangi(YANGI_JOY[23]), ...yangi(TURKMAN_JOY)],
+    "Liviya": [220, 221, ...yangi(LIVIYA_JOY)], "Sudan": [223, 10, ...yangi(YANGI_JOY[13])],
+    "Qirg'iziston": yangi(YANGI_JOY[25]), "Qozog'iston": yangi(YANGI_JOY[26]), "Indoneziya": yangi(INDONEZIYA_JOY) });
+})();
 function lvUlush(k) {  // darajaning o'zlashtirilgan ulushi (darslar + bo'lim mavzulari)
   const ls = k === 0 ? LESSONS.slice(0, PRE_N) : BOSQICHLAR[k + 1] ? LESSONS.slice(BOSQICHLAR[k + 1].from, BOSQICHLAR[k + 1].to) : [];
   let a = ls.filter(l => store.get("lesson" + l.n, null)).length, n = ls.length;
@@ -30449,7 +30526,7 @@ function dunyoXarita() {
   o.querySelector("#dn-film").onclick = () => { o.remove(); multfilm(); };
   // katta ekran: xarita ekran balandligiga cho'ziladi, barmoq bilan suriladi va kattalashtiriladi
   o.querySelector("#dn-katta").onclick = () => {
-    const k = document.createElement("div");
+    const k = document.createElement("div"); k.className = "kattaXarita";
     k.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:120;background:#10202a;overflow:auto;touch-action:pan-x pan-y pinch-zoom";
     const m = o.querySelector(".dn-map").cloneNode(true); m.querySelector("#dn-katta").remove();
     // Telegram webview'da 100vh va CSS foni noto'g'ri cho'zilardi — o'lcham pikselda, xarita esa alohida <img> (nuqtalar bilan bir xil o'lchamda)
@@ -30458,7 +30535,7 @@ function dunyoXarita() {
     const mi = m.querySelector(".dn-img"); mi.style.width = W + "px"; mi.style.height = H + "px";  // kartadagi xarita rasmi — piksel o'lchamda
     k.style.setProperty("background", "#10202a", "important");
     k.appendChild(m);
-    k.insertAdjacentHTML("beforeend", `<button style="position:fixed;top:12px;right:12px;z-index:121;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px">✕</button>`);
+    k.insertAdjacentHTML("beforeend", `<button style="position:fixed;top:calc(12px + var(--st));right:12px;z-index:121;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px">✕</button>`);
     k.querySelector("button").onclick = () => k.remove();
     document.body.appendChild(k);
     const j0 = m.querySelector(".dn-d.joriy"); if (j0) setTimeout(() => j0.scrollIntoView({ inline: "center", block: "center" }), 50);  // joriy davlatga suriladi
@@ -30667,15 +30744,26 @@ let kirKut = 0;
 new MutationObserver(() => { if (!yozuvKir() || kirKut) return; kirKut = requestAnimationFrame(() => { kirKut = 0; kirillQoll(document.body); }); })
   .observe(document.body, { childList: true, subtree: true, characterData: true });
 function yozuvTugma() {
-  let b = document.getElementById("yozuvBtn");
+  const joy = $.querySelector(".hero-top"); let b = document.getElementById("yozuvBtn");  // bosh sahifa sarlavhasi ichida turadi, hech narsani yopmaydi
+  if (!joy) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("button"); b.id = "yozuvBtn"; b.setAttribute("data-lotin", "1");
-    b.style.cssText = "position:fixed;top:10px;left:10px;z-index:60;border:0;border-radius:14px;padding:5px 10px;font:700 13px system-ui;background:rgba(255,255,255,.92);color:#1f5a3a;box-shadow:0 2px 6px rgba(0,0,0,.2)";
     b.onclick = () => { store.set("yozuv", yozuvKir() ? "lotin" : "kiril"); location.reload(); };
-    document.body.appendChild(b); }
-  b.textContent = yozuvKir() ? "Ўзб | Lotin" : "O'zb | Кирилл";
-  b.style.display = (mode === "home" || mode === "profil" || mode === "daftar") && !document.querySelector(".dunyo, .film") ? "" : "none";  // xarita/multfilm ustida sarlavhani yopmasin
+  }
+  if (b.parentElement !== joy) joy.insertBefore(b, joy.querySelector(".noma-btn"));
+  const yz = yozuvKir() ? "Ўзб | Lotin" : "O'zb | Кирилл"; if (b.textContent !== yz) b.textContent = yz;
 }
-setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
+new MutationObserver(yozuvTugma).observe($, { childList: true }); setInterval(yozuvTugma, 700); yozuvTugma();
+// iPhone "background-attachment:fixed" ni qo'llamaydi: fon sahifa bilan cho'zilib, naqsh buzilardi. Sahifa fonini qo'zg'almas qatlamga ko'chiramiz.
+if (IOS_ILOVA) {
+  const fon = document.createElement("canvas"), tepa = document.createElement("canvas"); fon.id = "iosFon"; tepa.id = "iosTepa"; document.body.append(fon, tepa);
+  const tp = () => tepa.style.opacity = scrollY > 8 ? 1 : 0; addEventListener("scroll", tp, { passive: true }); tp();
+  let oxirgi = null; const kochir = () => { const k = document.body.className + "|" + document.documentElement.className + "|" + document.body.style.getPropertyValue("--lvfoto"); if (k === oxirgi) return; oxirgi = k;
+    const B = document.body.style; B.removeProperty("background"); const c = getComputedStyle(document.body);
+    for (const p of ["backgroundImage", "backgroundSize", "backgroundPosition", "backgroundRepeat", "backgroundColor"]) fon.style[p] = c[p];
+    B.setProperty("background", "none", "important"); };
+  const mo = new MutationObserver(kochir); mo.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); kochir();
+}
+  kirillQoll(document.body);
 // 🔊 tugmasi — menyu: ovozni tanlash (qushlar, suv, yomg'ir, shamol, navbat bilan) yoki ovozsiz
 (() => { const b = document.createElement("button"); b.id = "fonBtn"; const t = () => b.textContent = store.get("fonmusiqa", 1) ? "🔊" : "🔇"; t();
   b.onclick = e => {
@@ -30712,9 +30800,9 @@ setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
   setInterval(() => { p.querySelector('[data-p="profil"]').classList.toggle("on", mode === "profil"); p.querySelector('[data-p="daftar"]').classList.toggle("on", mode === "daftar"); }, 400);
   p.onclick = e => {
     const x = e.target.closest("button"); if (!x) return; const k = x.dataset.p;
-    if (k === "xarita") { document.querySelectorAll(".ustozOyna,#fonMenyu").forEach(o => o.remove()); return dunyoXarita(); }
-    if (k === "profil") { document.querySelectorAll(".ustozOyna,#fonMenyu").forEach(o => o.remove()); return profilScreen(); }
-    if (k === "daftar") { document.querySelectorAll(".ustozOyna,#fonMenyu").forEach(o => o.remove()); return maqsadDaftar(); }
+    if (k === "xarita") { document.querySelectorAll(".ustozOyna,.dunyo,.kattaXarita,#fonMenyu").forEach(o => o.remove()); return dunyoXarita(); }
+    if (k === "profil") { document.querySelectorAll(".ustozOyna,.dunyo,.kattaXarita,#fonMenyu").forEach(o => o.remove()); return profilScreen(); }
+    if (k === "daftar") { document.querySelectorAll(".ustozOyna,.dunyo,.kattaXarita,#fonMenyu").forEach(o => o.remove()); return maqsadDaftar(); }
     if (k === "jonli") {
       if (!jonliOchiq()) return tolovOyna();
       const r = JONLI && JONLI[0];
@@ -30725,14 +30813,23 @@ setInterval(yozuvTugma, 700); yozuvTugma(); kirillQoll(document.body);
     }
     if (k === "ovoz") { document.getElementById("fonBtn").onclick(e); const t = setInterval(ov, 300); setTimeout(() => clearInterval(t), 8000); return; }
     // orqaga: avval ochiq oyna, keyin sahifadagi "‹" tugmasi, bo'lmasa bir pog'ona yuqoriga
-    const oyna = [...document.body.children].reverse().find(o => o.matches && o.matches(".ustozOyna, div[style*='position:fixed'][style*='inset:0']"));
+    const oyna = [...document.body.children].reverse().find(o => o.matches && o.matches(".ustozOyna, .dunyo, .kattaXarita, div[style*='position:fixed'][style*='inset:0'], div[style*='position: fixed'][style*='inset: 0']"));
     if (oyna) return oyna.remove();
-    const b = $.querySelector(".back, #lx"); if (b) return b.click();
+    const b = $.querySelector(".back, #lx, .hback, #back, #mx"); if (b) return b.click();
+    if (mode !== "home") { mode = "home"; return render(); }
     if (stage !== null) { stage = null; mode = "home"; return render(); }
     if (typeof bolim !== "undefined" && bolim !== null) { bolim = null; return render(); }
     if (level !== null) { level = null; return render(); }
   };
   document.body.appendChild(p); ov();
+  // telefonning o'z «orqaga» tugmasi: ilovani yopmaydi, bir qadam orqaga qaytaradi (bosh sahifada ilovani yig'adi)
+  const ilova = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+  if (ilova && ilova.addListener) ilova.addListener("backButton", () => {
+    const qo = document.getElementById("qolSkip"); if (qo) return qo.click();
+    const ust = [...document.querySelectorAll(".pmodal")].pop(); if (ust) return ust.remove();
+    if (mode === "home" && level === null && stage === null && bolim === null && !document.querySelector(".ustozOyna, .dunyo, .kattaXarita") && !$.querySelector(".back, #lx, .hback, #mx")) return ilova.minimizeApp();
+    p.querySelector("[data-p=orqa]").click();
+  });
 })();
 // kirgan kunlar (kalendar uchun)
 (() => { const d = kunISO(0), K = store.get("kunlar", []); if (!K.includes(d)) { K.push(d); store.set("kunlar", K.slice(-800)); } })();
