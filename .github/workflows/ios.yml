@@ -1,9 +1,16 @@
-# Hobbi — iPhone ilovasi (sinov yig'masi). Qo'lda ishga tushiriladi: Actions → iOS → Run workflow.
-# Imzosiz yig'adi, virtual iPhone'da ochadi va skrinshot oladi. App Store uchun imzo — Apple Developer akkaunti ochilgach qo'shiladi.
+# Hobbi — iPhone ilovasi. Qo'lda ishga tushiriladi: Actions → iOS → Run workflow.
+# maqsad = sinov: imzosiz yig'adi, virtual iPhone'da ochadi va skrinshot oladi.
+# maqsad = testflight: imzolab, App Store Connect'ga (TestFlight) yuboradi. Ommaga o'zi chiqmaydi.
+# testflight uchun GitHub Secrets: APPLE_KEY_P8 (.p8 faylning butun matni), APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_TEAM_ID.
 name: iOS
 on:
   workflow_dispatch:
     inputs:
+      maqsad:
+        description: "sinov — faqat tekshirish; testflight — Apple'ga yuborish"
+        type: choice
+        options: [sinov, testflight]
+        default: sinov
       buildNumber:
         description: "Yig'ma raqami (har yuklashda +1)"
         required: true
@@ -27,6 +34,23 @@ jobs:
       BUILD_NUMBER: ${{ inputs.buildNumber }}
       VERSION_NAME: ${{ inputs.versionName }}
     steps:
+      - name: Apple kalitlari joyidami
+        if: inputs.maqsad == 'testflight'
+        env:
+          KEY_P8: ${{ secrets.APPLE_KEY_P8 }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          yoq=0
+          for n in KEY_P8 KEY_ID ISSUER_ID TEAM_ID; do
+            [ -n "${!n}" ] || { echo "::error::GitHub Secrets'da APPLE_$n yo'q"; yoq=1; }
+          done
+          [ "$yoq" = 0 ] || exit 1
+          printf '%s\n' "$KEY_P8" | openssl pkey -noout || { echo "::error::APPLE_KEY_P8 noto'g'ri: .p8 faylning butun matni (BEGIN va END qatorlari bilan) kerak"; exit 1; }
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Yig'ma raqami faqat son bo'lsin"; exit 1; }
+          [[ "$VERSION_NAME" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Versiya 1.0.0 ko'rinishida bo'lsin"; exit 1; }
       - uses: actions/checkout@v4
         with: { path: site }
       - uses: actions/setup-node@v4
@@ -71,7 +95,43 @@ jobs:
           J=App.xcodeproj/project.pbxproj
           sed -i '' -E "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VERSION_NAME;/; s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/; s/TARGETED_DEVICE_FAMILY = [^;]*;/TARGETED_DEVICE_FAMILY = 1;/" "$J"
           plutil -lint "$P"
+          # Apple talabi: ilova ishlatadigan tizim funksiyalari sababi (Capacitor: UserDefaults, Filesystem: fayl vaqti)
+          cat > App/PrivacyInfo.xcprivacy <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>NSPrivacyTracking</key><false/>
+            <key>NSPrivacyTrackingDomains</key><array/>
+            <key>NSPrivacyAccessedAPITypes</key><array>
+              <dict>
+                <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+                <key>NSPrivacyAccessedAPITypeReasons</key><array><string>CA92.1</string></array>
+              </dict>
+              <dict>
+                <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+                <key>NSPrivacyAccessedAPITypeReasons</key><array><string>C617.1</string></array>
+              </dict>
+            </array>
+          </dict></plist>
+          EOF
+          plutil -lint App/PrivacyInfo.xcprivacy
+          # faylni loyihaga qo'shish: config.xml qatorlaridan nusxa (4 joy)
+          python3 - "$J" <<'PY'
+          import re, sys
+          p = sys.argv[1]; out = []; n = 0
+          ids = {}
+          for l in open(p, encoding="utf-8"):
+              out.append(l)
+              if "config.xml" in l:
+                  n += 1
+                  l = l.replace("config.xml", "PrivacyInfo.xcprivacy").replace("text.xml", "text.plist.xml")
+                  out.append(re.sub(r"\b[0-9A-F]{24}\b", lambda m: ids.setdefault(m[0], "ABCDEF00000000000000%04X" % (len(ids) + 1)), l))
+          assert n == 4 and len(ids) == 2, (n, ids)
+          open(p, "w", encoding="utf-8").write("".join(out))
+          PY
+          plutil -lint "$J"
       - name: Yig'ish (simulyator, imzosiz)
+        if: inputs.maqsad == 'sinov'
         working-directory: app/ios/App
         run: |
           set -euo pipefail
@@ -79,11 +139,13 @@ jobs:
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Haqiqiy iPhone uchun ham yig'ilishini tekshirish (imzosiz)
+        if: inputs.maqsad == 'sinov'
         working-directory: app/ios/App
         run: |
           set -euo pipefail
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath buildq CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Virtual iPhone'da ochish va skrinshot
+        if: inputs.maqsad == 'sinov'
         working-directory: app/ios/App
         run: |
           set -euo pipefail
@@ -107,8 +169,50 @@ jobs:
           # ilova yopilib qolmaganini tekshirish
           xcrun simctl spawn "$ID" launchctl list | grep uz.habibacademy.hobbi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && inputs.maqsad == 'sinov'
         with:
           name: hobbi-ios-skrinshot-${{ inputs.versionName }}
           path: app/ios/App/natija/*
           retention-days: 14
+      - name: App Store uchun yig'ish
+        if: inputs.maqsad == 'testflight'
+        working-directory: app/ios/App
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          # imzo keyingi qadamda qo'yiladi: shunda ro'yxatdan o'tgan iPhone ham, sinov sertifikati ham kerak bo'lmaydi
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Hobbi.xcarchive" CODE_SIGNING_ALLOWED=NO -quiet archive
+          A="$RUNNER_TEMP/Hobbi.xcarchive/Products/Applications/App.app"
+          test -f "$A/PrivacyInfo.xcprivacy"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" "$A/Info.plist"
+      - name: Imzolash va TestFlight'ga yuborish
+        if: inputs.maqsad == 'testflight'
+        env:
+          KEY_P8: ${{ secrets.APPLE_KEY_P8 }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          K="$RUNNER_TEMP/kalit.p8"; O="$RUNNER_TEMP/eksport.plist"
+          trap 'rm -f "$K" "$O"' EXIT
+          printf '%s\n' "$KEY_P8" > "$K"
+          cat > "$O" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          plutil -lint "$O"
+          # sertifikat va profilni Apple o'zi yaratadi (kalit Admin huquqli bo'lishi shart)
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Hobbi.xcarchive" -exportOptionsPlist "$O" -exportPath "$RUNNER_TEMP/chiqish" \
+            -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          echo "Yuborildi: $VERSION_NAME ($BUILD_NUMBER). 10-30 daqiqadan keyin App Store Connect → TestFlight'da ko'rinadi." >> "$GITHUB_STEP_SUMMARY"
