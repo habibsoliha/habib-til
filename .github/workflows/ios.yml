@@ -65,7 +65,7 @@ jobs:
           mkdir www && rsync -a --exclude '.git' --exclude '.github' ../site/ www/
           cat > capacitor.config.json <<'EOF'
           { "appId": "uz.habibacademy.hobbi", "appName": "Hobbi", "webDir": "www",
-            "ios": { "contentInset": "always", "backgroundColor": "#faf5e8" } }
+            "ios": { "contentInset": "never", "backgroundColor": "#faf5e8" } }
           EOF
           npx cap add ios
           mkdir -p assets
