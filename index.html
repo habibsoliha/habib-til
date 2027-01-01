@@ -1096,7 +1096,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v298";
+const VERSION = "v299";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -3321,7 +3321,7 @@ function levelsScreen(streak, total) {
 ${kunKarta()}<div id="lgBox">${ligaKarta()}</div>
 ${(n => n ? `<button class="main" id="takBtn" style="margin:14px 0 4px;background:linear-gradient(135deg,#c9a227,#8a6d12)">🔁 Bugun takrorlash: ${n} so'z</button>` : "")(takBugun().length)}
 <button class="main" id="dtest" style="margin:14px 0 4px">📝 Darajani tekshirish${(r => r ? ` · ${r.d}` : "")(store.get("dtest", null))}</button>
-    ${tilPapka ? `<button class="o" id="tilOrqa" style="margin:10px 0 4px">‹ Yo'nalishlar</button><button class="main" id="suhbatBtn" style="margin:6px 0 4px">🎤 So'zlashuv mashqi — 60 mavzu</button>` : ""}
+    ${tilPapka ? `<button class="o" id="tilOrqa" style="margin:10px 0 4px">‹ Yo'nalishlar</button>` : ""}
     <div class="levels">${tilPapka ? "" : (() => { const T = DARAJALAR.map((_, k) => k).filter(k => k >= 1), RS = T.map(k => { const LL = k === 1 ? A1L : LESSONS.slice(BOSQICHLAR[k + 1].from, BOSQICHLAR[k + 1].to); return [LL.filter(l => store.get("lesson" + l.n, null)).length, LL.length]; }), td = RS.reduce((a, x) => a + x[0], 0), tn = RS.reduce((a, x) => a + x[1], 0), tp = Math.round(td * 100 / tn);
       return `<button class="lv lv-a1" id="tilKarta" style="order:2"><span class="lv-code">A1–C2</span><span class="lv-body"><span class="lv-ar ar">اللُّغَةُ العَرَبِيَّةُ</span><b>Arab tili</b><small>Grammatika, lug'at, matn va nutq — 6 daraja</small><span class="pbar thin"><i style="width:${Math.max(tp, 2)}%"></i></span><small>${td}/${tn} dars · ${tp}%</small></span><span class="arrow">›</span></button>`; })()}
     ${DARAJALAR.map((L, k) => (tilPapka ? k >= 1 : k === 0) ? `
@@ -3336,7 +3336,6 @@ ${(n => n ? `<button class="main" id="takBtn" style="margin:14px 0 4px;backgroun
   $.querySelectorAll(".yn-tan").forEach(b => b.onclick = () => { store.set("yonalish", b.dataset.y); render(); });
   const tk = $.querySelector("#tilKarta"); if (tk) tk.onclick = () => { store.set("yonalish", "til"); tilPapka = true; render(); };
   const to = $.querySelector("#tilOrqa"); if (to) to.onclick = () => { tilPapka = false; render(); };
-  const sbb = $.querySelector("#suhbatBtn"); if (sbb) sbb.onclick = suhbatMashq;
   const ya = $.querySelector(".yn-alm"); if (ya) ya.onclick = e => { e.preventDefault(); store.set("yonalish", store.get("yonalish", "") === "fonetika" ? "til" : "fonetika"); render(); };
   const nb = $.querySelector("#nomaBtn"); if (nb) nb.onclick = nomaOyna;
   kunKartaUlash(); ligaYangila();
@@ -22911,7 +22910,7 @@ function bolimScreen() {
   const T = bolimMavzu(bolim, level) || [], key0 = `bolim${bolim}-${level}-`;
   $.innerHTML = heroBox(streak, total, T.filter((_, j) => store.get(key0 + j, null)).length, T.length, "mavzu")
     + `<button class="back"><span>‹</span> ${D.code} bo'limlari</button>
-    ${lvH(BOLIMLAR[bolim][1])}${bolim === 6 && !TEST_SARF[level] ? "" : imtihonTugma(level, bolim)}` + (bolimMavzu(bolim, level)
+    ${lvH(BOLIMLAR[bolim][1])}${bolim === 6 && !TEST_SARF[level] ? "" : imtihonTugma(level, bolim)}${bolim === 5 ? `<button class="main" id="suhbatBtn" style="margin:10px 0 4px">🎤 So'zlashuv mashqi — 60 mavzu</button>` : ""}` + (bolimMavzu(bolim, level)
     // darslar xaritasi kabi: tugunlar egri yo'l bilan ulanadi; ochiq = birinchisi + o'tilganining keyingisi
     ? `<div class="map"><svg class="trail"></svg>${bolimMavzu(bolim, level).map(([ar, uz], j, L) => {
         const key = `bolim${bolim}-${level}-`, won = store.get(key + j, null), open = TEST || j === 0 || won || store.get(key + (j - 1), null);
@@ -22938,6 +22937,7 @@ function bolimScreen() {
     : `<div class="video">🕰️<br>Bu bo'lim mavzulari tez orada qo'shiladi</div>`);
   $.querySelector(".back").onclick = () => { bolim = null; render(); };
   if ($.querySelector("#imt")) $.querySelector("#imt").onclick = () => yonalishImtihon(level, bolim);
+  const sbb = $.querySelector("#suhbatBtn"); if (sbb) sbb.onclick = suhbatMashq;  // 2027-01-02 (rahbar): so'zlashuv mashqi muhodasa ichida
   drawTrail(); setTimeout(ustozYol, 60);  // 2026-12-14: odamcha bo'lim xaritalarida ham (nahv, sarf, lug'at...)
   $.querySelectorAll(".map button.place:not([disabled])").forEach(b => b.onclick = () => b.dataset.pl != null ? showPlace(+b.dataset.pl) : showUz(b.dataset.uz));
   if (bolim === 2) $.querySelector("h2.a1h").insertAdjacentHTML("afterend", `<div style="margin:8px 0">${HX_QOIDA.map(([sar, Q]) => `<details class="fb ok" style="text-align:left"><summary><b>${sar}</b></summary><ol style="margin:8px 0 0 18px;padding:0;line-height:1.6">${Q.map(q => `<li>${q}</li>`).join("")}</ol></details>`).join("")}
@@ -28987,7 +28987,7 @@ async function ovozYoz(soniya, qolgan) {  // mikrofondan yozadi; qolgan(s) har s
   return tug;
 }
 function suhbatMashq() {
-  mode = "suhbat"; const yop = () => { clearInterval(suhbatMashq.iv); ovozYoz.toxta && ovozYoz.toxta(); mode = "home"; render(); };
+  mode = "suhbat"; window.scrollTo(0, 0); const yop = () => { clearInterval(suhbatMashq.iv); ovozYoz.toxta && ovozYoz.toxta(); mode = "home"; render(); };
   const royxat = () => {
     const dn = store.get("suhbatN", {});
     $.innerHTML = `<div class="top"><button class="o" id="sx" style="padding:6px 12px;font-size:16px">←</button><b style="flex:1;text-align:center">🎤 So'zlashuv mashqi</b></div>
@@ -30815,7 +30815,7 @@ if (IOS_ILOVA) {
     // orqaga: avval ochiq oyna, keyin sahifadagi "‹" tugmasi, bo'lmasa bir pog'ona yuqoriga
     const oyna = [...document.body.children].reverse().find(o => o.matches && o.matches(".ustozOyna, .dunyo, .kattaXarita, div[style*='position:fixed'][style*='inset:0'], div[style*='position: fixed'][style*='inset: 0']"));
     if (oyna) return oyna.remove();
-    const b = $.querySelector(".back, #lx, .hback, #back, #mx"); if (b) return b.click();
+    const b = $.querySelector(".back, #lx, .hback, #back, #mx, #sx"); if (b) return b.click();
     if (mode !== "home") { mode = "home"; return render(); }
     if (stage !== null) { stage = null; mode = "home"; return render(); }
     if (typeof bolim !== "undefined" && bolim !== null) { bolim = null; return render(); }
