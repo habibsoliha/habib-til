@@ -1096,7 +1096,7 @@ function sendResult(r) {
   // GET (rasm orqali) — Telegram ichida eng ishonchli usul
   try { new Image().src = SHEET_URL + "?d=" + encodeURIComponent(body) + "&t=" + Date.now(); return true; } catch { return false; }
 }
-const VERSION = "v301";
+const VERSION = "v302";
 // --- pullik kirish (MVP): birinchi BEPUL ta dars bepul, qolgani to'lovdan keyin. To'lov qo'lda olinadi,
 // administrator o'quvchining Telegram ID'si bo'yicha 6 xonali kod beradi (admin-kod.html), o'quvchi kodni kiritadi.
 const BEPUL = 3, ADMIN_TG = "habibacademy_1";  // ADMIN_TG — to'lov uchun yoziladigan Telegram username (rahbar beradi)
@@ -2897,7 +2897,7 @@ function confetti(n = 40) {
     .ust { position:absolute; width:60px; z-index:4; transition:left 1.9s ease-in-out, top 1.9s ease-in-out; cursor:pointer; }
     .ust .usvg { width:60px; height:90px; display:block; } 
     .usp { position:relative; display:block; } .usp > i { position:absolute; inset:0; background-size:600% 100%; background-repeat:no-repeat; transition:opacity .45s ease-in-out; }
-    .usvg.uvid { animation:none !important; transform:none !important; filter:none !important; } .uvid video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 60%; pointer-events:none; transition:opacity .3s; }
+    .usvg.uvid { animation:none !important; transform:none !important; filter:none !important; } .uvid video, .uvid img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 60%; pointer-events:none; transition:opacity .3s; }
     .uvid .v-jim.tin { transform-origin:50% 100%; animation:uHarakat 9s ease-in-out infinite; } .uvid .v-gap { opacity:0; } .uvid.gapir .v-gap { opacity:1; } .uvid.gapir .v-jim { opacity:0; }
     .qol-ustoz .usvg.uvid { animation:qolKir .6s ease-out !important; }
     .ut-m .usvg.usp { width:63px; height:126px; animation:uNafas 3s ease-in-out infinite !important; } .ust .usvg.usp { width:52px; height:104px; margin-top:-14px; }
@@ -21767,14 +21767,17 @@ const USTOZ_YUZ = { 1: { k: [[66, 110], [111, 110]], r: 10, q: [87, 99], x: [52,
   4: { k: [[76, 68], [103, 67]], r: 6, q: [52, 61], x: [66, 115], t: "#f5b98f" }, 5: { k: [[69, 87], [103, 85]], r: 7, q: [69, 78], x: [56, 118], t: "#fcc7a1" } };
 // tirik qahramon: img/ustoz/<k>s.png — 6 kadr (0 old, 1 yarim o'ng, 2 o'ng yon, 3 orqa, 4 qo'l silkitish, 5 qadam)
 const USTOZ_SPRITE = [1, 2, 4, 5];
-// Kling'da yasalgan tabiiy harakat (5 s, boshi=oxiri, uzluksiz); foni shaffof VP9 webm. iPhone webm-alfa ko'rsatmaydi — u yerda eski kadrlar qoladi
-const USTOZ_VIDEO = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && !/Chrome|Android/.test(navigator.userAgent) ? {} : { 1: { jim: "img/ustoz/1-harakat.webm", gap: "img/ustoz/1-gapir.webm" }, 2: { gap: "img/ustoz/2-gapir.webm" } };  // jim yo'q bo'lsa — gapirish videosining 1-kadri nafas harakati bilan turadi
+// Kling'da yasalgan tabiiy harakat (5 s, boshi=oxiri, uzluksiz); foni shaffof VP9 webm. iPhone webm-alfa ko'rsatmaydi — u yerda shu videoning shaffof animatsion webp nusxasi (rasm) turadi
+const USTOZ_WEBP = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && !/Chrome|Android/.test(navigator.userAgent);
+const USTOZ_VIDEO = { 1: { jim: "img/ustoz/1-harakat.webm", gap: "img/ustoz/1-gapir.webm" }, 2: { gap: "img/ustoz/2-gapir.webm" } };
+// qolgan 10 ustoz: bitta rasmdan yasalgan animatsiya (ustozlar/jonli/yasash.py) — og'iz, ko'z, bosh, qo'l silkitish; hamma telefonda webp
+for (const u of ["mirilyos", "muslima", "sabrina", "abduqodir", "shodiya", "4", "5", "nuriddinova", "zebo", "humora"]) USTOZ_VIDEO[u] = { webp: 1, jim: `img/ustoz/${u}-jim.webp`, gap: `img/ustoz/${u}-gap.webp` };  // jim yo'q bo'lsa — gapirish videosining 1-kadri nafas harakati bilan turadi
 // gapirish: ustoz yonidagi gap pufagi ko'ringanda — matn uzunligiga qarab (harfiga ~65 ms, 2.2–10 s) gapirish videosi o'ynaydi, keyin jim turishga qaytadi
 function ustozGapir(s, matn) {
   const g = s.querySelector(".v-gap"), j = s.querySelector(".v-jim"); if (!g || !j) return;
   const ms = Math.min(10000, Math.max(2200, matn.length * 65));
-  try { g.currentTime = 0; } catch (e) {} g.play().catch(() => {}); s.classList.add("gapir");
-  clearTimeout(s._gt); s._gt = setTimeout(() => { s.classList.remove("gapir"); setTimeout(() => g.pause(), 400); }, ms);
+  if (g.play) { try { g.currentTime = 0; } catch (e) {} g.play().catch(() => {}); } s.classList.add("gapir");
+  clearTimeout(s._gt); s._gt = setTimeout(() => { s.classList.remove("gapir"); setTimeout(() => g.pause && g.pause(), 400); }, ms);
 }
 setInterval(() => document.querySelectorAll(".uvid").forEach(s => {
   const ov = s.closest(".qol-ov"), uy = s.closest(".ut-m, .ust"), p = ov ? ov.querySelector(".qol-matn") : uy && uy.querySelector(".ut-gap");
@@ -21800,6 +21803,7 @@ setInterval(() => {
 }, 120);
 function ustozSvg(k) {
   const UV = USTOZ_VIDEO[USTOZLAR[k][5]];
+  if (UV && (USTOZ_WEBP || UV.webp)) { const w = u => u.replace(".webm", ".webp"); return `<span class="usvg usp uvid"><img class="v-jim ${UV.jim ? "" : "tin"}" src="${UV.jim ? w(UV.jim) : `img/ustoz/${USTOZLAR[k][5]}-tur.webp`}" alt=""><img class="v-gap" src="${w(UV.gap)}" alt=""></span>`; }
   if (UV) return `<span class="usvg usp uvid"><video class="v-jim ${UV.jim ? "" : "tin"}" src="${UV.jim || UV.gap + "#t=0.05"}" ${UV.jim ? "autoplay loop" : "preload=auto"} muted playsinline disablepictureinpicture></video>${UV.gap ? `<video class="v-gap" src="${UV.gap}" muted loop playsinline preload="auto" disablepictureinpicture></video>` : ""}</span>`;
   if (USTOZLAR[k][5]) return `<span class="usvg usp"><i style="background-image:url(img/ustoz/${USTOZLAR[k][5]}s.webp)"></i><i style="background-image:url(img/ustoz/${USTOZLAR[k][5]}s.webp);opacity:0"></i></span>`;
   if (USTOZ_RASM.includes(k)) {  // rasm ustiga: ko'z qovoqlari (pirpiratish) va qosh nusxasi (qosh qoqish); koordinatalar 180×360 rasmda
