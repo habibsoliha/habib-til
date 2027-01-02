@@ -88,13 +88,14 @@ jobs:
           P=App/Info.plist
           qoy() { /usr/libexec/PlistBuddy -c "Delete :$1" "$P" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "$P"; }
           qoy NSMicrophoneUsageDescription string "Talaffuzingizni yozib olib, ustoz ovozi bilan solishtirish uchun mikrofon kerak."
-          qoy NSCameraUsageDescription string "Insho va profil uchun rasmga olish hamda xonani kamera bilan o'lchab, chizmasini yasash uchun kerak."
+          qoy NSCameraUsageDescription string "Insho va profil uchun rasmga olish hamda xonani kamera bilan oʻlchab, chizmasini yasash uchun kerak."
           qoy NSPhotoLibraryUsageDescription string "Insho va profilga rasm tanlash uchun galereya kerak."
           qoy NSPhotoLibraryAddUsageDescription string "Tayyor inshoni galereyaga saqlash uchun ruxsat kerak."
           qoy ITSAppUsesNonExemptEncryption bool false
           J=App.xcodeproj/project.pbxproj
           sed -i '' -E "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VERSION_NAME;/; s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/; s/TARGETED_DEVICE_FAMILY = [^;]*;/TARGETED_DEVICE_FAMILY = 1;/" "$J"
           plutil -lint "$P"
+          for K in NSMicrophoneUsageDescription NSCameraUsageDescription NSPhotoLibraryUsageDescription NSPhotoLibraryAddUsageDescription; do /usr/libexec/PlistBuddy -c "Print :$K" "$P"; done   # bittasi tushib qolsa, yig'ish shu yerda to'xtaydi
           # Apple talabi: ilova ishlatadigan tizim funksiyalari sababi (Capacitor: UserDefaults, Filesystem: fayl vaqti)
           cat > App/PrivacyInfo.xcprivacy <<'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
